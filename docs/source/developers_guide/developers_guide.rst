@@ -44,7 +44,7 @@ Python
 
 The post-processing of the performance metrics and the report generation are done using Python 3.9.6. The following libraries are used:
 
-.. code-block:: txt
+.. code-block:: text
 
    pandas
    matplotlib
@@ -57,7 +57,7 @@ LaTeX
 
 The report is generated using LaTeX. The following extra packages are used in the final document:
 
-.. code-block:: txt
+.. code-block:: text
 
    graphicx
    csvsimple
@@ -71,21 +71,11 @@ Workflow structure
 
 The workflow has 5 different performance tests, each one running a different type of performance analysis:
 
-
-* 
-  **Tracing**\ : Runs the model with Extrae to generate Paraver traces and then gets all the metrics using Paramedir, Paraver, and Dimemas.
-
-* 
-  **WeakScaling**\ : Runs the model from a base configuration defined by the user (resolution and processes) and scales the processors automatically according to the resolution defined by the user.
-
-* 
-  **StrongScaling**\ : Runs the model using the same configuration for different processors combinations defined by the user.
-
-* 
-  **CompilationEfficiency**\ : Runs the model with different compiled versions and compares their scalability in the report.
-
-* 
-  **HardwareBenchmarks**\ : Runs OSU and STREAM hardware benchmarks and generates the plots for the report.
+* **Tracing**\ : Runs the model with Extrae to generate Paraver traces and then gets all the metrics using Paramedir, Paraver, and Dimemas.
+* **WeakScaling**\ : Runs the model from a base configuration defined by the user (resolution and processes) and scales the processors automatically according to the resolution defined by the user.
+* **StrongScaling**\ : Runs the model using the same configuration for different processors combinations defined by the user.
+* **CompilationEfficiency**\ : Runs the model with different compiled versions and compares their scalability in the report.
+* **HardwareBenchmarks**\ : Runs OSU and STREAM hardware benchmarks and generates the plots for the report.
 
 Each test is enabled/disabled by commenting or uncommenting the path to its jobs configuration file in the ``autosubmit/configuration/bootstrap.yml`` file. This is done to avoid conflicts with the Auto models (e.g. Auto-Monarch) that use the Autosubmit members feature.
 
@@ -278,7 +268,7 @@ Under ``autosubmit/templates`` you can find the scripts used by the workflow. Fo
 
   * **Run**\ : once
   * **Brief**\ : Clones the model sources, this repository, the hardware benchmarks and inidata if needed.
-  * **Dependencies**\ : 
+  * **Dependencies**\ :
 
     * ``synchronize.sh``
 
@@ -289,11 +279,10 @@ Under ``autosubmit/templates`` you can find the scripts used by the workflow. Fo
 * ``compilation.sh``\ :
 
   * **Run**\ : once
+  * **Brief**\ : Compiles the model using the arch files located in ``cfg/arch/PLATFORM/MODEL`` that match the prefix defined by the AS variable ``%MODEL.ARCH_NAMES%``.
   * **Dependencies**\ :
 
     * ``remote_setup.sh``\ : Needs the model sources cloned by this script.
-
-  * **Brief**\ : Compiles the model using the arch files located in ``cfg/arch/PLATFORM/MODEL`` that match the prefix defined by the AS variable ``%MODEL.ARCH_NAMES%``.
 
 * ``tests.sh``\ :
 
@@ -301,20 +290,20 @@ Under ``autosubmit/templates`` you can find the scripts used by the workflow. Fo
   * **Brief**\ : Creates the run folder structure for the different tests.
   * **Dependencies**\ :
 
-    * ``compilation.sh``\ :
+    * ``compilation.sh``
 
 * ``scalability.sh``\ :
 
   * **Run**\ : CompilationEfficiency/StrongScaling/WeakScaling/Tracing
-  * **Dependencies**\ :
-
-    * ``tests.sh``\ :
-
-  **Brief**\ : Runs the model once in a specific processor configuration to get its performance (SYPD). The per-model implementation lives in ``autosubmit/templates/models/MODEL/run.sh``, which is declared in the job ``FILE`` list and sourced as ``run_<jobname>``.
+  * **Brief**\ : Runs the model once in a specific processor configuration to get its performance (SYPD). The per-model implementation lives in ``autosubmit/templates/models/MODEL/run.sh``, which is declared in the job ``FILE`` list and sourced as ``run_<jobname>``.
 
     * **ECE4**\ : Gets the SYPD from the Lucia logs.
     * **NEMO**\ : Gets the SYPD from the timing.log file.
     * **MONARCH**\ : Gets the SDPD from the model output.
+
+  * **Dependencies**\ :
+
+    * ``tests.sh``
 
   * **Tests differences**\ :
 
@@ -322,20 +311,20 @@ Under ``autosubmit/templates`` you can find the scripts used by the workflow. Fo
     * **WeakScaling**\ : Uses the ``%WEAKSCALING.RESOLUTION%`` as the resolution to run the test with.
     * **CompilationEfficiency**\ : Uses the ``%COMPILATION_EFFICIENCY.ARCH_NAMES%`` entry as what version of the compiled model to use, has to match with one of the arch prefixes in ``%MODEL.ARCH_NAMES``; ``%COMPILATION_EFFICIENCY.TEST_NAMES%`` only groups the runs compared in the same scalability table (it falls back to the test name when ``ARCH_NAMES`` is not set).
 
-  **Post**\ : All the log files necessary to get the SYPD are located in the run directory.
+  * **Post**\ : All the log files necessary to get the SYPD are located in the run directory.
 
 * ``post.sh``\ :
 
   * **Run**\ : CompilationEfficiency/StrongScaling/WeakScaling/Tracing
+  * **Brief**\ : Runs the post-processing of the model logs to get the SYPD and other performance metrics.
   * **Dependencies**\ :
 
     * ``scalability.sh``\ : Renames and generates input files needed in the next tasks.
 
-  **Brief**\ : Runs the post-processing of the model logs to get the SYPD and other performance metrics.
   * **Post**\ :
 
-    * **Tracing**\ : Cuts the model trace into the component traces and renames the files to match the naming convention (COMPONENT.prv).
-    * **CompilationEfficiency/StrongScaling/WeakScaling/Tracing**\ : It creates a CSV with the tasks, threads and, when the model reports it, the resolution of each component, named TEST_NAME-test_info.csv. Also if Lucia is enabled, it runs the tool.
+    * **Tracing**\ : Cuts the model trace into the component traces and renames the files to match the naming convention (``COMPONENT.prv``).
+    * **CompilationEfficiency/StrongScaling/WeakScaling/Tracing**\ : It creates a CSV with the tasks, threads and, when the model reports it, the resolution of each component, named ``TEST_NAME-test_info.csv``. Also if Lucia is enabled, it runs the tool.
 
 * ``trace_cut.sh``\ :
 
@@ -345,16 +334,17 @@ Under ``autosubmit/templates`` you can find the scripts used by the workflow. Fo
 
     * ``post.sh``\ : Needs the component traces in the run directory.
 
-  * **Post**\ : The fastest timestep trace of the components is located in the run directory named as COMPONENT.best_cut.prv.
+  * **Post**\ : The fastest timestep trace of the components is located in the run directory named as ``COMPONENT.best_cut.prv``.
 
 * ``paramedir.sh``\ :
 
   * **Run**\ : Tracing
-  **Brief**\ : Extracts the data from the Paraver traces using Paraver and the configurations located in ``cfg/trace_analysis/paramedir_configurations``.
+  * **Brief**\ : Extracts the data from the Paraver traces using Paraver and the configurations located in ``cfg/trace_analysis/paramedir_configurations``.
   * **Dependencies**\ :
 
     * ``trace_cut.sh``\ : Needs the cut traces located in the run directory to run Paramedir on them.
-      **Post**\ : All PM files are located in the paramedir folder inside the test folder. The naming convention for them is ``COMPONENT-TRACE_ID-METRIC.pm``.
+
+  * **Post**\ : All PM files are located in the paramedir folder inside the test folder. The naming convention for them is ``COMPONENT-TRACE_ID-METRIC.pm``.
 
 * ``modelfactors.sh``\ :
 
@@ -363,10 +353,10 @@ Under ``autosubmit/templates`` you can find the scripts used by the workflow. Fo
   * **Dependencies**\ :
 
     * ``trace_cut.sh``\ : Needs the cut traces located in the run directory.
-      **Post**\ : All the Modelfactors images are located in the modelfactors/component_id/ folder inside the test folder.
-      ``component-trace_id-metric.pm``.
 
-* ``analysis.sh``
+  * **Post**\ : All the Modelfactors images are located in the ``modelfactors/component_id/`` folder inside the test folder, named ``component-trace_id-metric.pm``.
+
+* ``analysis.sh``\ :
 
   * **Run**\ : test
   * **Dependencies**\ :
@@ -387,7 +377,7 @@ Under ``autosubmit/templates`` you can find the scripts used by the workflow. Fo
       * **Most expensive functions**\ : Table named ``component_most_expensive_function_summary.csv`` in the test folder.
       * **Function time share**\ : Stacked bar plot named ``component_function_time_share.png`` in the test folder, with one 100% bar per case split into the user functions.
       * **MPI call profile share**\ : Stacked bar plot named ``component_mpi_profile_share.png`` in the test folder, with one 100% bar per case split into the MPI calls.
-      * **User Functions time scalability**\ : Folder in the test folder called function_csv/ containing a table named ``component_function_id.csv``.
+      * **User Functions time scalability**\ : Folder in the test folder called ``function_csv/`` containing a table named ``component_function_id.csv``.
       * **User Functions MPI scalability**\: Table ``tracking/MPI/component_functions.csv``, one row per user function and traced case, with the share of the time spent in each MPI call (``Outside_MPI`` is the time not spent in MPI). Only the columns with a value appear.
       * **User Functions PAPI scalability**\: Table ``tracking/counters/component_functions.csv``, the same rows, with the IPC, the cycles and the cache misses of each level, named by their PAPI id without the ``PAPI_`` prefix (``TOT_CYC``, ``L1_DCM``, ``L2_DCM``, ``L3_TCM``).
       * **User Functions MPI figure**\: Stacked bar plot named ``component_function_mpi_share.png``, one 100% bar per user function and case, split into its MPI calls and grouped under the function name, so the shift from computing to waiting can be read per function. It is the figure of the MPI table above.
@@ -405,22 +395,23 @@ Under ``autosubmit/templates`` you can find the scripts used by the workflow. Fo
   * **Dependencies**\ :
 
     * ``trace_cut.sh``\ : Needs the cut traces located in the run directory.
-      **Post**\ : All the Paraver images are located in the paraver_images/trace_id/ folder inside the test folder. The naming convention for them is ``paraver_cfg@component_id.best_cut.png``.
+
+  * **Post**\ : All the Paraver images are located in the ``paraver_images/trace_id/`` folder inside the test folder. The naming convention for them is ``paraver_cfg@component_id.best_cut.png``.
 
 * ``report.sh``\ :
 
   * **Run**\ : once
+  * **Brief**\ : Gets the data generated by the active tests, adds it to the report, and generates the PDF.
   * **Dependencies**\ :
 
     * ``analysis.sh``\ : Needs all the CSV and images generated by this script to add them to the report.
     * **Tracing**\ : This test has extra dependencies:
 
       * ``paraver.sh``\ : Needs the images generated by this script.
-
-  **Brief**\ : Gets the data generated by the active tests, adds it to the report, and generates the PDF.
-  **Post**\ : The LaTeX report is generated in the report/ folder of the experiment root.
+  * **Post**\ : The LaTeX report is generated in the report/ folder of the experiment root.
 
 .. _Parsers:
+
 Parsers
 -------
 
@@ -472,18 +463,18 @@ Every other key under a case (``tasks``, ``threads``, ``resolution``\ ...) is ca
 
 The formats are registered in ``cfg/parser/src/registry.py``:
 
-=================  =================================================  ==========
-Format             Files                                              Belongs to
-=================  =================================================  ==========
-nemo-timing        NEMO ``*-timing.output``, versions 4 and 5         component
-ifs-stat           IFS ``*-ifs.stat``                                 component
-icon-timing        ICON ``@hpcw-time:`` output                        component
-icon-timer-report  ICON ``Timer report`` log                          component
-paramedir          Paraver ``paramedir`` ``*.pm``, needs ``counter``  component
-dimemas            Dimemas ``*.dm``, needs ``simulation``+``counter``  case
-lucia              LUCIA ``lucia_lite_results/table.csv``             case
-test_info          ``*test_info.csv`` / ``*test_info.yaml``           case
-=================  =================================================  ==========
+=================  ====================================================  ==========
+Format             Files                                                 Belongs to
+=================  ====================================================  ==========
+nemo-timing        NEMO ``*-timing.output``, versions 4 and 5            component
+ifs-stat           IFS ``*-ifs.stat``                                    component
+icon-timing        ICON ``@hpcw-time:`` output                           component
+icon-timer-report  ICON ``Timer report`` log                             component
+paramedir          Paraver ``paramedir`` ``*.pm``, needs ``counter``     component
+dimemas            Dimemas ``*.dm``, needs ``simulation``+``counter``    case
+lucia              LUCIA ``lucia_lite_results/table.csv``                case
+test_info          ``*test_info.csv`` / ``*test_info.yaml``              case
+=================  ====================================================  ==========
 
 * ``--mapping`` / ``--input``\ : which file belongs to which case, component and format.
 * ``--output-file``\ : Name of the output JSON; the ``.json`` extension is appended.
@@ -727,27 +718,20 @@ Add needed files
 
 To be able to run the models in the new platform, you need to add:
 
-
-* 
-  ``cfg/arch/PLATFORM/MODEL/``\ : Arch files for the models you plan to run in the platform.
-
-* 
-  ``cfg/env/PLATFORM/environment.env``\: Environment file that contains the loading of the modules, PATH configuration... It must create the environment to be able to:
-
+* ``cfg/arch/PLATFORM/MODEL/``\ : Arch files for the models you plan to run in the platform.
+* ``cfg/env/PLATFORM/environment.env``\ : Environment file that contains the loading of the modules, PATH configuration... It must create the environment to be able to:
 
   * Run BSC Tools commands: ``paramedir``\ , ``Dimemas``\ , ``wxparaver``\ , ``prv2dim``.
   * Compile HW benchmarks.
   * Run ``python3``.
 
-* 
-  ``cfg/trace_analysis/dimemas_configurations/PLATFORM/``\: Dimemas configuration files. We recommend adding:
+* ``cfg/trace_analysis/dimemas_configurations/PLATFORM/``\ : Dimemas configuration files. We recommend adding:
 
-
-  * IdealMachine.cfg
-  * InfiniteBandwidth.cfg
-  * InfiniteProcessorSpeed.cfg
-  * NoLatency.cfg
-  * Original.cfg
+  * ``IdealMachine.cfg``
+  * ``InfiniteBandwidth.cfg``
+  * ``InfiniteProcessorSpeed.cfg``
+  * ``NoLatency.cfg``
+  * ``Original.cfg``
 
 * 
   **ECE4 only** ``cfg/utils/ecearth4/se.sh``\ : Add the bash function ``se_env_platform`` to activate the environment to be able to run Script Engine.

@@ -1311,6 +1311,7 @@ def generate_scalability_summary(
         Tasks, Threads, {scalability label}, SpeedUp, Efficiency.
 
         The summary includes:
+
         - Case: The name of the case.
         - Total Resources: The total processing units of the case (tasks x threads).
         - Tasks: The number of MPI tasks used in the case.
@@ -1524,12 +1525,9 @@ def cases_component_data(
     used by each component in different experiment cases.
 
     Args:
-        experiment_data (dict): Dictionary containing information about experiment cases and components.
-            Expected to have the following attributes:
-                - components: List of component names
-                - cases: List of case names
-            And dictionary-like access with structure:
-                experiment_data[case]["components"][component]["tasks"]
+        experiment_data (dict): Dictionary of experiment cases and components, holding the
+            component and case names and dictionary-like access to the number of tasks of
+            each component of each case, ``experiment_data[case]["components"][component]["tasks"]``.
 
     Returns:
         None. Creates a file named 'cases_info.csv' with the following format:
