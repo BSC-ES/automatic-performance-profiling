@@ -189,16 +189,22 @@ The toy is a first-class APP model (`MODEL: toy`), wired into the workflow the s
 ones, so a whole experiment runs on one machine through the reserved `local` Autosubmit platform:
 
 ```bash
-autosubmit expid -min -local -H local -d "toy on laptop"
+autosubmit expid -min -H local -d "toy on laptop" \
+  --git_as_conf autosubmit/configuration/bootstrap.yml \
+  -repo "https://github.com/BSC-ES/automatic-performance-profiling" -b "master"
 ```
 
-Then fill `<AS_ROOT>/<expid>/conf/minimal.yml` (`MODEL: toy`, `HPCARCH: local`, upper-case
-`PROJECT:`/`LOCAL:` sections, `LOCAL.PROJECT_PATH` pointing at this checkout) and:
+Then select the model in `<AS_ROOT>/<expid>/conf/minimal.yml` (the generated file already sets
+`CUSTOM_CONFIG: '%PROJDIR%/autosubmit/configuration/bootstrap.yml'`):
 
 ```bash
+sed -i "/HPCARCH: .*/a \ \ MODEL: toy" conf/minimal.yml
 autosubmit create <expid>
 autosubmit run <expid>
 ```
+
+The repository is cloned into `<AS_ROOT>/<expid>/proj/` and is what the `local` platform reads, so a
+repository change needs the clone refreshed (`rm -rf` it and `autosubmit create <expid>` again).
 
 What the workflow uses:
 
