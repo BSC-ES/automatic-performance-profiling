@@ -111,15 +111,18 @@ else
     # Source the model post template staged by Autosubmit
     model_post=%HPCLOGDIR%/post_${jobname}
 
-    # AS stages each FILE entry as <stem>_<jobname>, so two entries with the same stem swap silently
-    if ! grep -q "models/${model}/" "${model_post}"; then
-        echo "[ERROR] ${model_post} is not the ${model} template (check the job FILE list)." >&2
+    if [ ! -f "${model_post}" ]; then
+        echo "[ERROR] ${model_post} not found." >&2
+        echo "        Add autosubmit/templates/models/${model}/post.sh to the job FILE list." >&2
         exit 1
     fi
 
     . "${model_post}"
+
+    # AS stages every FILE entry as <stem>_<jobname>, so two entries with the same stem swap silently.
+    # The function the template has to define is the only reliable way to tell them apart.
     if ! declare -F "post_${model}" >/dev/null; then
-        echo "[ERROR] post_${model} is not defined." >&2
+        echo "[ERROR] post_${model} is not defined in ${model_post}." >&2
         echo "        Add autosubmit/templates/models/${model}/post.sh to the job FILE list." >&2
         exit 1
     fi
