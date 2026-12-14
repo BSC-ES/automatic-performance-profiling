@@ -27,6 +27,12 @@ components=($(bashify_array "%MODEL.REPORT_COMPONENTS%" true))
 
 source ${env_sources}
 
+if [ ! -x "${magiccut}" ]; then
+    echo "[ERROR] magicCut not found at ${magiccut}." >&2
+    echo "        It is cloned by REMOTE_SETUP; check that the git server is reachable from this host." >&2
+    exit 1
+fi
+
 for test in "${tests[@]}"
 do
     test_name=$member/$test

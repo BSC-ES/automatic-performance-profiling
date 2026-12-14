@@ -36,6 +36,10 @@ function create_trace_sh()
     local trace=${run_directory}/trace.sh
     local extrae_lib="%TRACING.EXTRAE.TRACING_LIB%"
     local extrae_home="%TRACING.EXTRAE.HOME%"
+    # Same fallback as configure_extrae: a platform without the configured install uses EXTRAE_HOME
+    if ! [ -d "${extrae_home}" ]; then
+        extrae_home="${EXTRAE_HOME:-${extrae_home}}"
+    fi
     cat << EOF > ${trace}
 #!/bin/bash
 
