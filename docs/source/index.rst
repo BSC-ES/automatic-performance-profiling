@@ -79,6 +79,19 @@ What the tool does
 
       Collects every test into a single PDF, with tables and plots ready to share.
 
+Try it
+------
+
+The bundled ``toy`` model runs the same tests on any machine, through the ``local`` platform: no
+HPC account and no model checkout. Install an MPI compiler and ``pdflatex``, create the experiment,
+and the workflow leaves a full PDF report behind.
+
+.. button-ref:: users_guide/configure_toy
+   :ref-type: doc
+   :color: primary
+
+   Run the toy model
+
 Supported models and platforms
 ------------------------------
 
