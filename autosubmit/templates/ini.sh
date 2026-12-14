@@ -16,50 +16,8 @@ inidata=%COMMON_PATH_LOCATIONS.INIDATA_ROOT%
 project=%COMMON_PATH_LOCATIONS.PROJECT_ROOT%
 model=%MODEL.NAME%
 
-#####################################################################################################################
-# Path variables: TODO
-# Other variables: TODO
-# Purpose: Creates the inidata folders for the different tests
-#####################################################################################################################
-function ini_nemo()
-{
-    mkdir -p ${folder}
-    declare -a folders
-    for test in ${tests}; do
-        folders+=("$folder/$test")
-        mkdir -p ${folder}/${test}
-    done
-
-    for folder in "${folders[@]}";
-    do
-        test=${folder##*/}
-        if [ "${test_config}" = "BENCH" ]
-        then
-            cp $project/cfg/utils/${model}/iodef.xml  $inidata/$folder
-            cp $project/cfg/utils/${model}/context_${model}.xml  $inidata/$folder
-        else
-            ln -rsf ${inidata}/original/* $inidata/$folder
-            rsync -rv --exclude=.nc ${inidata}/original/ $inidata/$folder
-        fi
-    done
-}
-
-#####################################################################################################################
-# Path variables: TODO
-# Other variables: TODO
-# Purpose: NN for now
-#####################################################################################################################
-function ini_ecearth4()
-{
-    # TODO not necessary for now
-    echo INI
-}
-
-function ini_hpcw()
-{
-    # TODO not necessary for now
-    echo INI
-}
+# shellcheck source=proj/auto-performance-profiling/cfg/utils/bash/inidata.sh
+. ${cfg}/utils/bash/inidata.sh
 
 ###################
 # Start script
@@ -102,13 +60,13 @@ for member in "${!enabled_members[@]}"; do
             ;;
         *)
             continue
-            ;;    
+            ;;
     esac
-    
-    tests=${tests//[\[,\]]/}
-    tests=$(for v in $tests; do echo "$v";done| sort| uniq| xargs)
 
-    ini_${model}
+    tests=${tests//[\[,\]]/}
+    tests=$(for v in $tests; do echo "$v"; done | sort | uniq | xargs)
+
+    create_inidata "${folder}" "${tests}" "${test_config}"
 done
 
 
