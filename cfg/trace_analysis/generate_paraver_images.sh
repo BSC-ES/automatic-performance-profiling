@@ -20,34 +20,7 @@ function error()
     echo "[ERROR] $1" >&2 
 }
 
-#####################################################################################################################
-# Brief: Add paraver pictures and legends together
-# Param: None
-# Global variables:
-#   components_names - Array with the components names
-#   components_procs - Array with the components procs in the same order as in components_names
-#   component: Current component not to ignore
-#####################################################################################################################
-function create_threads_to_ignore() 
-{
-    threads_to_ignore=""
-    i=0
-    first_proc=0
-    while [ $i -lt ${#components_names[@]} ]; do
-        component_procs=${components_procs[i]}
-        last_proc=$((first_proc + component_procs - 1))
-        if [ "${components_names[i]}" != "${component}" ]; then
-            for j in $(seq $first_proc $last_proc); do
-                if [ "${threads_to_ignore}" != "" ]; then
-                    threads_to_ignore="${threads_to_ignore}\n"
-                fi
-                threads_to_ignore="${threads_to_ignore}window_object thread { 0, $j, 1, { 0 } }"
-            done
-        fi
-        first_proc=$((last_proc + 1))
-        i=$((i + 1))
-    done
-}
+
 
 #####################################################################################################################
 # Brief: Add paraver images and legends together
@@ -204,8 +177,8 @@ for test in ${root_dir}/run/tracing/*; do
         mkdir -p ${img_folder}
 
         for component in ${components}; do
-            threads_to_ignore=""
-            ! [ -z ${job_geometry[@]} ] && create_threads_to_ignore ${component}
+            component_window_object=""
+            ! [ -z ${job_geometry[@]} ] && create_component_window_object ${component}
 
             cp ${paraver_configurations} ${img_folder}
 
@@ -218,7 +191,7 @@ for test in ${root_dir}/run/tracing/*; do
                 if echo "$compare_cfgs" | grep ${paraver_cfg_bn}; then
                     sed -i "s/window_end_time_relative.*/window_end_time_relative $(echo $slowest_ts / $cur_ts | bc -l)/" ${paraver_cfg}
                 fi
-                sed -i "s/window_object appl { 1, { All } }/${threads_to_ignore}/" ${paraver_cfg}
+                [ "${component_window_object}" != "" ] && sed -i "s/window_object appl { 1, { All } }/${component_window_object}/" ${paraver_cfg}
             done
 
             trace=${trace_folder}/${component}.best_cut.prv

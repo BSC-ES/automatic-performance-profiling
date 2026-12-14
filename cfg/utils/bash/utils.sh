@@ -204,31 +204,26 @@ function save_job_geometry()
 }
 
 #####################################################################################################################
-# Brief: Create configuration string for paraver to ignore the non component processes
+# Brief: Build the Paraver window object that selects the processes of one component
 # Global:
-#   component - Name of the component NOT to ignore
-#   components_names - Array with the names of the different components
-#   components_procs - Array with the processes of the different components in the same order as components_names
+#   job_geometry - Component name -> 1-based task ranges (e.g. "1-2", "3-4,6-6")
+#   component_window_object - One window_object per range, newline separated
+# A window_object is a white list: it must name the component's own ranges, not the others'.
 #####################################################################################################################
-function create_threads_to_ignore() 
+function create_component_window_object()
 {
     local component=$1
-    threads_to_ignore=""
-    for curr_component in "${!job_geometry[@]}"; do
-        component_ranges=${job_geometry[${curr_component}]}
-        component_ranges=${component_ranges//,/ }
-        for component_range in ${component_ranges}; do
-            first_proc=${component_range//-*}   
-            last_proc=${component_range//*-}
-            if [ "${curr_component}" != "${component}" ]; then
-                for j in $(seq "${first_proc}" "${last_proc}"); do
-                    if [ "${threads_to_ignore}" != "" ]; then
-                        threads_to_ignore="${threads_to_ignore}\n"
-                    fi
-                    threads_to_ignore="${threads_to_ignore}window_object thread { 0, $j, 1, { 0 } }"
-                done
-            fi
-        done
+    local component_ranges=${job_geometry[${component}]:-}
+    local component_range first_proc last_proc
+
+    component_window_object=""
+    for component_range in ${component_ranges//,/ }; do
+        first_proc=${component_range%%-*}
+        last_proc=${component_range##*-}
+        if [ "${component_window_object}" != "" ]; then
+            component_window_object="${component_window_object}\n"
+        fi
+        component_window_object="${component_window_object}window_object thread { ${first_proc}, ${last_proc}, 1, { 0 } }"
     done
 }
 

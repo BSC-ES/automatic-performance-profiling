@@ -49,15 +49,15 @@ do
         for component in "${components[@]}"; do
             trace=${trace_folder}/${component}.best_cut.prv
 
-            threads_to_ignore=""
-            ! [ -z ${job_geometry[@]} ] && create_threads_to_ignore ${component}
+            component_window_object=""
+            ! [ -z ${job_geometry[@]} ] && create_component_window_object ${component}
 
             for cfg in $paramedir_configurations 
             do
                 cp ${cfg} .
                 mod_cfg=$(basename ${cfg})
 
-                [ "${threads_to_ignore}" != "" ] && sed -i "s/window_object appl { 1, { All } }/${threads_to_ignore}/" ${mod_cfg}
+                [ "${component_window_object}" != "" ] && sed -i "s/window_object appl { 1, { All } }/${component_window_object}/" ${mod_cfg}
 
                 paramedir ${trace} ${mod_cfg} 
                 cfg_extension=${cfg#*.}

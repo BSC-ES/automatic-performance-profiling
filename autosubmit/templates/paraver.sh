@@ -96,8 +96,8 @@ run_paraver()
             cd ${img_folder} || exit
 
             for component in "${report_components[@]}"; do
-                threads_to_ignore=""
-                ! [ -z ${job_geometry[@]} ] && create_threads_to_ignore ${component}
+                component_window_object=""
+                ! [ -z ${job_geometry[@]} ] && create_component_window_object ${component}
 
                 trace=${trace_folder}/${component}.best_cut.prv
 
@@ -113,7 +113,7 @@ run_paraver()
                         ts_ratio=$(echo $slowest_ts / $cur_ts | bc -l)
                         sed -i "s/window_end_time_relative.*/window_end_time_relative ${ts_ratio}/" ${paraver_cfg_path}
                     fi
-                    [ "${threads_to_ignore}" != "" ] && sed -i "s/window_object appl { 1, { All } }/${threads_to_ignore}/" ${paraver_cfg_path}
+                    [ "${component_window_object}" != "" ] && sed -i "s/window_object appl { 1, { All } }/${component_window_object}/" ${paraver_cfg_path}
 
                     if  ${paraver_cmd} -i ${trace} ${paraver_cfg_path}; then
                         local cfg_name=$(basename ${og_paraver_cfg_path})
