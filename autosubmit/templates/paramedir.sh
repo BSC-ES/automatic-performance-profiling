@@ -37,7 +37,7 @@ do
     mkdir -p  ${test_folder}/paramedir
 
     cd "${test_folder}/paramedir" || exit
-    rm -f *.pm
+    rm -f *.pm *.csv
 
     for name in "${names[@]}"
     do
@@ -65,9 +65,17 @@ do
                 cfg_name=${cfg_name%.${cfg_extension}}
                 if [[ ${cfg_extension} == "pm.cfg" ]] 
                 then
-                    mv ${cfg_name}.pm ${component}-${trace_id}-${cfg_name}.pm
+                    paramedir_out=${cfg_name}.pm
                 else
-                    mv ${cfg_name} ${component}-${trace_id}-${cfg_name}.csv
+                    paramedir_out=${cfg_name}
+                fi
+                # paramedir >= paraver/latest Build 20261118 appends .csv to its output file
+                [ -f ${paramedir_out}.csv ] && paramedir_out=${paramedir_out}.csv
+                if [[ ${cfg_extension} == "pm.cfg" ]] 
+                then
+                    mv ${paramedir_out} ${component}-${trace_id}-${cfg_name}.pm
+                else
+                    mv ${paramedir_out} ${component}-${trace_id}-${cfg_name}.csv
                 fi
             done
         done
