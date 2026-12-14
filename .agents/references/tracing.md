@@ -76,7 +76,7 @@ block; `TIMESTEP_ZERO`, `TRACE_STEPS`, `USER_FUNCTIONS_PROC`, `USER_FUNCTIONS_TH
 | `autosubmit/templates/models/<MODEL>/run.sh` | per-model `run_<model>` implementation, staged by Autosubmit and sourced by `scalability.sh` |
 | `cfg/trace/generate_function_list.sh` | generates the function list |
 | `cfg/generate_func_list/` | `generate_function_list.sh`, `extrae.xml`, `sampling_user_function*.cfg`, `sum_user_function*.cfg`, `model/<MODEL>/` |
-| `cfg/utils/bash/utils.sh` | `cut_trace()`, `create_threads_to_ignore()`, `parse_multiprog()` |
+| `cfg/utils/bash/utils.sh` | `cut_trace()`, `create_component_window_object()`, `parse_multiprog()` |
 
 `cfg/trace_analysis/` holds the view definitions and image pipelines:
 `paraver_configurations/`, `dimemas_configurations/`, `paradim_configurations/`,

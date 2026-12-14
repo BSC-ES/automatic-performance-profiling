@@ -79,7 +79,7 @@ The workflow has 5 different performance tests, each one running a different typ
 
 Each test is enabled/disabled by commenting or uncommenting the path to its jobs configuration file in the ``autosubmit/configuration/bootstrap.yml`` file. This is done to avoid conflicts with the Auto models (e.g. Auto-Monarch) that use the Autosubmit members feature.
 
-The workflow is also divided horizontally into two parts. The first section is where the experiment is run, and the second is where the results of the run are gathered and added to the final report. The ``report_setup.sh`` is where the workflow is divided.
+The workflow is also divided horizontally into two parts. The first section is where the experiment is run, and the second is where the results of the run are gathered and added to the final report. The ``analysis.sh`` job is where the workflow is divided.
 
 Simple workflow plot: `a74c_20240807_1305.pdf <uploads/d2b465c69090e378e6e652a7f381d261/a74c_20240807_1305.pdf>`_
 
@@ -181,38 +181,42 @@ The configuration structure is the following:
    ├── bootstrap.yml
    ├── core
    │   ├── defaults.yml
-   │   └── jobs
-   │       ├── jobs-common.yml
-   │       ├── jobs-execution.yml
-   │       ├── jobs-hwbenchmarks.yml
-   │       ├── model
-   │       │   ├── ecearth4
-   │       │   │   ├── jobs-compilationefficiency.yml
-   │       │   │   ├── jobs-strongscaling.yml
-   │       │   │   ├── jobs-tracing.yml
-   │       │   │   ├── jobs-weakscaling.yml
-   │       │   │   └── jobs.yml
-   │       │   ├── hpcw
-   │       │   │   ├── jobs-compilationefficiency.yml
-   │       │   │   ├── jobs-strongscaling.yml
-   │       │   │   ├── jobs-tracing.yml
-   │       │   │   ├── jobs-weakscaling.yml
-   │       │   │   └── jobs.yml
-   │       │   ├── monarch
-   │       │   │   ├── jobs-compilationefficiency.yml
-   │       │   │   ├── jobs-strongscaling.yml
-   │       │   │   ├── jobs-tracing.yml
-   │       │   │   └── jobs.yml
-   │       │   └── nemo
-   │       │       ├── jobs-compilationefficiency.yml
-   │       │       ├── jobs-strongscaling.yml
-   │       │       ├── jobs-tracing.yml
-   │       │       └── jobs-weakscaling.yml
-   │       └── platform
-   │           ├── HPC2020
-   │           │   └── jobs.yml
-   │           └── MN5
-   │               └── jobs.yml
+   │   ├── jobs
+   │   │   ├── jobs-common.yml
+   │   │   ├── jobs-execution.yml
+   │   │   ├── jobs-hwbenchmarks.yml
+   │   │   └── model
+   │   │       ├── ecearth4
+   │   │       │   ├── jobs-compilationefficiency.yml
+   │   │       │   ├── jobs-strongscaling.yml
+   │   │       │   ├── jobs-tracing.yml
+   │   │       │   ├── jobs-weakscaling.yml
+   │   │       │   └── jobs.yml
+   │   │       ├── hpcw
+   │   │       │   ├── jobs-compilationefficiency.yml
+   │   │       │   ├── jobs-strongscaling.yml
+   │   │       │   ├── jobs-tracing.yml
+   │   │       │   └── jobs-weakscaling.yml
+   │   │       ├── monarch
+   │   │       │   ├── jobs-compilationefficiency.yml
+   │   │       │   ├── jobs-strongscaling.yml
+   │   │       │   └── jobs-tracing.yml
+   │   │       ├── nemo
+   │   │       │   ├── jobs-compilationefficiency.yml
+   │   │       │   ├── jobs-strongscaling.yml
+   │   │       │   ├── jobs-tracing.yml
+   │   │       │   └── jobs-weakscaling.yml
+   │   │       └── toy
+   │   │           ├── jobs-compilationefficiency.yml
+   │   │           ├── jobs-strongscaling.yml
+   │   │           ├── jobs-tracing.yml
+   │   │           ├── jobs-weakscaling.yml
+   │   │           └── jobs.yml
+   │   └── platforms
+   │       ├── HPC2020.yml
+   │       ├── LOCAL.yml
+   │       ├── MARENOSTRUM5.yml
+   │       └── MN5.yml
    └── user
        ├── autosubmit.yml
        ├── common.yml
@@ -224,7 +228,9 @@ The configuration structure is the following:
        │   ├── monarch
        │   │   ├── proj.yml
        │   │   └── proj_monarch.yml
-       │   └── nemo
+       │   ├── nemo
+       │   │   └── proj.yml
+       │   └── toy
        │       └── proj.yml
        └── platforms.yml
 
@@ -243,7 +249,7 @@ The ``core/jobs/`` folder contains the definition of the AS jobs:
 
 #. ``jobs-common.yml``\ : General jobs definition shared by all models and platforms.
 #. ``model/MODEL/jobs-*.yml``\ : Specific jobs definition for the model (e.g. for ECE4 the processors for each model have to be specified).
-#. ``platform/PLATFORM/jobs.yml``\ : Specific platform configuration for the platform (some jobs need internet connection or specific number of tasks in a job).
+#. ``core/platforms/HPCARCH.yml``\ : Platform specific settings, loaded last for ``HPCARCH``. It sets the login platform, the processors per node and the scheduler directives the tracing jobs need (see :ref:`How to add a platform`).
 
 Autosubmit scripts
 ^^^^^^^^^^^^^^^^^^
@@ -367,7 +373,7 @@ Under ``autosubmit/templates`` you can find the scripts used by the workflow. Fo
 
     * **Other tests**\ :
 
-      * ``report_setup.sh``\ : Just the remote setup, since the SYPD information is already in the runtime folders.
+      * ``post.sh``\ : Needs the run directories, since the SYPD information is already there.
 
   * **Post**\ : Depending on what flags are used in the ``reporter.py`` script and what test is running it, the following files are created:
 
@@ -701,17 +707,21 @@ Check `AS wiki <https://autosubmit.readthedocs.io/en/master/userguide/configure/
 
 The user will add their username in ``~/platforms_credentials.yml``.
 
-Also, for jobs configuration that is specific to the platform, add ``proj/auto-performance-profiling/autosubmit/configuration/core/jobs/platform/PLATFORM/jobs.yml``. An example of what this file should contain is the number of tasks to compile the model (Marenostrum 5):
+Then add the platform settings file ``autosubmit/configuration/core/platforms/HPCARCH.yml``, named after the value of ``HPCARCH``. It is the last file loaded by ``bootstrap.yml``, so it overrides the defaults. It sets the login platform, the processors of a node (the compilation job and the analysis sizing use them) and the scheduler directives the tracing jobs need to read the PAPI counters, for example Marenostrum 5:
 
 .. code-block:: yaml
 
-   JOBS:
-     REMOTE_COMPILATION:
-       FOR: 
-         NAME: "%MODEL.ARCH_NAMES%"
-         TEST_NAME: "%MODEL.ARCH_NAMES%"
-       PROCESSORS: 1
-       THREADS: 112
+   DEFAULT:
+     LOGIN_PLATFORM: mn5-login
+     PROCESSORS_PER_NODE: 112
+
+   # Slurm constraint that the tracing jobs add so Extrae can read the PAPI hardware
+   # counters; without it the counters come back empty and the counter plots of the
+   # report are blank. It is a constraint of the node, so it is set here and not in
+   # the model job files.
+   TRACING_CUSTOM_DIRECTIVES: "#SBATCH -C perfparanoid"
+
+A platform without that node constraint (e.g. ``LOCAL.yml``) sets ``TRACING_CUSTOM_DIRECTIVES: ""``. The job specific settings of the platform go in the same file, for example ``CONFIG.MAXWAITINGJOBS`` in ``LOCAL.yml`` to run one job at a time.
 
 Add needed files
 ^^^^^^^^^^^^^^^^
@@ -755,7 +765,7 @@ The main differences between model configurations are in the first section. What
      NAME: MODEL
      COMPONENTS: [COMPONENT1, COMPONENT2]
      ORIGIN: https://url/to/model.git
-     BRANCH_LIST: BRANCH
+     BRANCH: BRANCH
 
      # Arch files prefixes to compile
      # The arch file has to be located in cfg/arch/PLATFORM/MODEL/

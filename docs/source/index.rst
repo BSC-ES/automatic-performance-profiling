@@ -39,7 +39,9 @@ Automatic Performance Profiling
 
    It is developed by the Earth Sciences Department of the Barcelona Supercomputing
    Center to characterise the performance of EC-Earth 4, NEMO 4.2.1, HPCW 3.0 and
-   AUTO-MONARCH on MareNostrum 5 and ECMWF's HPC2020.
+   AUTO-MONARCH on MareNostrum 5 and ECMWF's HPC2020. A bundled ``toy`` model runs the
+   same tests on any machine through the ``local`` platform, so the workflow can be
+   tried without an HPC account.
 
 What the tool does
 ------------------
@@ -88,7 +90,9 @@ Supported models and platforms
      - NEMO 4.2.1
      - HPCW 3.0
      - AUTO-MONARCH
+     - TOY
    * - MareNostrum 5
+     - Yes
      - Yes
      - Yes
      - Yes
@@ -98,6 +102,13 @@ Supported models and platforms
      - Yes
      - No
      - No
+     - No
+   * - Any machine (``local``)
+     - No
+     - No
+     - No
+     - No
+     - Yes
 
 Get in touch
 ------------

@@ -65,8 +65,15 @@ files, which is why `REPORT`'s dependency list in `jobs-common.yml` is the one t
 | `hpcw` | yes | strong, weak, compilationefficiency, tracing | `[nemo, icon]` |
 | `nemo` | no | strong, weak, compilationefficiency, tracing | `[nemo]` |
 | `monarch` | no (auto-generated, git-ignored) | strong, compilationefficiency, tracing | — |
+| `toy` | no | strong, weak, compilationefficiency, tracing | `[atmos, ocean]` |
 
-`configurations/model/` holds `ecearth4`, `harmonie`, `nemo`, `oifs` — not `hpcw`/`monarch`.
+`toy` is the laptop model: sources in `toy/`, arch env files in `cfg/arch/<platform>/toy/`, grid per
+resolution in `configurations/model/toy/resolutions.sh`, `run_toy`/`post_toy` in
+`autosubmit/templates/models/toy/`, the user-function list in `cfg/trace/model/toy/`, and the
+`toy-timing` format (`cfg/parser/src/models/toy.py`).
+Its `MODEL.ORIGIN` is empty and `clone_toy` is a no-op: the sources ship with the tool.
+
+`configurations/model/` holds `ecearth4`, `harmonie`, `nemo`, `oifs`, `toy` — not `hpcw`/`monarch`.
 
 ### `user/platforms.yml` keys
 
@@ -74,6 +81,15 @@ files, which is why `REPORT`'s dependency list in `jobs-common.yml` is the one t
 per-type extras (`EC_QUEUE`, `CUSTOM_DIRECTIVES`, `PROCESSORS_PER_NODE`, `MAX_WALLCLOCK`,
 `MAX_PROCESSORS`, `TEMP_DIR`). Shipped platforms: `hpc2020` (ecaccess/slurm), `mn5` (slurm),
 `mn5-login` (`ps`). `USER: "TOFILL"` marks a platform awaiting `~/platforms_credentials.yml`.
+
+`local` is reserved by Autosubmit and therefore **not** a `PLATFORMS` entry: it runs every job on the
+machine that runs the workflow (no scheduler, no ssh). Its defaults live in
+`core/platforms/LOCAL.yml`, which sets `LOGIN_PLATFORM`, `PROCESSORS_PER_NODE` and points
+`PROJECT_ROOT`/`CFG` at `LOCAL.PROJECT_PATH` (the checkout) instead of the scratch copy. Environment
+and arch files are looked up lower-cased (`cfg/env/local/`, `cfg/arch/local/<MODEL>/`).
+`remote_setup.sh::setup_local_python` installs the post-processing dependencies (from
+`cfg/parser/pyproject.toml`) into `.venv-postprocessing` in the project checkout, and
+`cfg/env/local/environment.env` puts it first in `PATH`.
 
 ## `proj.yml` structure
 

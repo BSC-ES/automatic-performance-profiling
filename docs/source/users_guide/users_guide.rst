@@ -14,11 +14,13 @@ The current supported models IDs are:
 * ``ecearth4``: For the EC-Earth multicomponent earth system model.
 * ``hpcw``: For the HPCW benchmarks of the ICON and NEMO components (one at a time).
 * ``monarch``: For the MONARCH atmospheric chemistry model.
+* ``toy``: A small bundled MPI model that runs on any machine (see :doc:`configure_toy`).
 
 And the supported platforms IDs are:
 
 * ``mn5``\ : BSC's MareNostrum 5 machine.
 * ``hpc2020``\ : ECMWF's ATOS machine.
+* ``local``\ : The machine that runs the workflow, without a scheduler (used by ``toy``).
 
 Dependencies
 ------------
@@ -181,7 +183,7 @@ Configure the workflow
 Tests configuration
 ~~~~~~~~~~~~~~~~~~~
 
-The four supported performance tests IDs are:
+The five supported performance tests IDs are:
 
 * ``CompilationEfficiency``\ : Runs the same configuration with different compilation flags and generates a table to compare them.
 * ``HardwareBenchmarks``\ : Runs OSU and STREAM hardware benchmarks.
@@ -238,6 +240,7 @@ Now check the specific wiki for each of the models to know how to configure them
    configure_ece4
    configure_hpcw
    configure_monarch
+   configure_toy
 
 Common configuration
 ~~~~~~~~~~~~~~~~~~~~
@@ -372,10 +375,11 @@ When you finish configuring the workflow, it's time to run it:
    nohup autosubmit run ${expid} &
   
 .. warning::
-   If you make any changes to the local configuration files (excluding Autosubmit YML files), make sure that you rerun th synchronization job.
+   If you make any changes to the local configuration files (excluding Autosubmit YML files), make sure that you rerun the synchronization job.
 
 .. _Known-Issues:
+
 Known Issues
 ------------
 
-There are not known issues at the moment, but if you find any, please report them at `roc.salvador@bsc.es <roc.salvador@bsc.es>`_.
+There are no known issues at the moment. If you find one, please open an issue in the `GitHub issue tracker <https://github.com/BSC-ES/automatic-performance-profiling/issues>`_.

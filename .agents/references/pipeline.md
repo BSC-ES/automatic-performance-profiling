@@ -24,7 +24,7 @@ raw outputs -> collector.py -> <TEST_NAME>.json -> reporter.py (per test)  -> re
 
 No file name is inspected to decide what a file contains. Each mapping entry names its `format`,
 and the format selects the loader (`src/registry.py`). The formats are `nemo-timing`,
-`ifs-stat`, `icon-timing`, `icon-timer-report`, `paramedir` (needs `counter`), `dimemas` (needs
+`ifs-stat`, `icon-timing`, `icon-timer-report`, `toy-timing`, `paramedir` (needs `counter`), `dimemas` (needs
 `simulation` and `counter`), `lucia` and `test_info` (`.csv` or `.yaml`). `test_info` is a normal
 case-level `inputs` entry and is optional: a missing match is not warned about. `-i/--input-files`
 was removed and is rejected with a pointer to `--mapping`.
@@ -93,6 +93,7 @@ only the `run_<name>` directories declared in `<TEST>.NAMES` are read.
 | `nemo` | `nemo|nemo-timing|timing.output` | `*.csv` | — |
 | `hpcw` | `icon|icon-timer-report|icon_timer.log` or `nemo|nemo-timing|timing.output` | `*.csv`, `*.yaml` | — |
 | `ecearth4` | `oifs|ifs-stat|*-ifs.stat`, `nemo|nemo-timing|*-timing.output` (each if reported) | `*.csv` | — |
+| `toy` | one `toy-timing|*-timing.output` per reported component | `*.csv` | — |
 
 Every component pattern is written twice, `run_<case>/<pattern>` and `run_<case>/*/<pattern>`,
 so the run directory layout of the model does not matter: the split folders
@@ -127,7 +128,7 @@ Loop body per test: `cd run/<member>/<TEST_NAME>/`, write `param.cfg` and `input
 |---|---|
 | `mapping.py` | mapping dataclasses, YAML and `--input` parsers, glob expansion |
 | `registry.py` | `COMPONENT_FORMATS`, `CASE_FORMATS`, `MODEL_DEFAULT_FORMAT`; one line per format |
-| `models/nemo.py`, `models/ifs.py`, `models/icon.py` | the parsers of each model's own outputs |
+| `models/nemo.py`, `models/ifs.py`, `models/icon.py`, `models/toy.py` | the parsers of each model's own outputs |
 | `formats/paramedir.py`, `formats/dimemas.py`, `formats/lucia.py`, `formats/test_info.py` | model independent formats |
 | `splits.py` | averages the repetitions of a case and keeps them under `splits` |
 | `timing.py` | `TimingInformation`: merge, case ordering, JSON save/load, curation delegation |
