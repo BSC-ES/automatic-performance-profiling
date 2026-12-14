@@ -22,6 +22,7 @@ Fetched 2026-10-27 from `mn5-gpp4:/gpfs/scratch/bsc32/bsc032333/`.
 | `icon-2024.10-bench_1-test_info.csv` / `.yaml` | `absd/run/strongscaling/BENCH/run_bench_1/bench_1-test_info.*` | — | |
 | `extrae-4.3.3-Time.pm` | `absd/run/tracing/BENCH/paramedir/icon-trace_1-Time.pm` | Extrae 4.3.3 | `paramedir` `Time` counter, case `trace_1`, component `icon` |
 | `dimemas-5.4.2-Original-Wallclock.dm` | `absd/run/tracing/BENCH/dimemas_traces/trace_1_icon_Original_Wallclock.dm` | Dimemas 5.4.2-devel | tracing and Dimemas are disabled by default |
+| `toy-1.0-toy_4-timing.output` + `toy-1.0-toy_4-test_info.csv` | — | TOY 1.0 | **synthetic**: one `toy` run with 4 ranks and the `T42` grid (`atmos` 80000 cells, `ocean` 20000), so both components are in one report |
 
 Versions were read from the runs themselves: the `version` line of the NEMO timing, the ICON URL in
 `<absd>/compilation/hpcw_v3.0/versions.cmake` (`icon-2024.10-public`), `oifs-48r1` in the experiment

@@ -1,0 +1,16 @@
+# Model-wide overrides of the toy, merged after user/common.yml
+
+TRACING:
+  EXTRAE:
+    # C++ model: the global value is the Fortran wrapper nemo needs (libompitracef.so)
+    TRACING_LIB: libmpitrace.so
+
+    PAPI_COUNTERS:
+      # Only counters the toy always produces: magicCut drops every function event with a zero one
+      LIST: "PAPI_TOT_INS,PAPI_TOT_CYC,PAPI_L1_DCM"
+
+  USER_FUNCTIONS:
+    PAPI_COUNTERS:
+      # Only plots of the counters above (PAPI_L3_TCM is not recorded)
+      VS_PLOTS: "PAPI_TOT_INS-PAPI_L1_DCM PAPI_TOT_INS-Time"
+      SCALABILITY_PLOTS: IPC

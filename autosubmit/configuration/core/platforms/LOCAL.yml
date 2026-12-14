@@ -1,0 +1,26 @@
+# Every job runs on the machine that runs `autosubmit run`; Autosubmit reserves the `local` name,
+# which is not a PLATFORMS entry.
+DEFAULT:
+  LOGIN_PLATFORM: local
+  # Cores of the machine; used to size the compile job and the analysis reports
+  PROCESSORS_PER_NODE: 4
+
+# No scheduler, so no node constraint for the tracing jobs
+TRACING_CUSTOM_DIRECTIVES: ""
+
+
+# A benchmark curve measured with cases running at once measures the machine, not the model. This is
+# the last file of the chain, so it wins over user/autosubmit.yml.
+CONFIG:
+  MAXWAITINGJOBS: 1
+
+# The paths defaults.yml derived point at the scratch copy, so a local experiment has to repeat them.
+COMMON_PATH_LOCATIONS:
+  PROJECT_ROOT: "%LOCAL.PROJECT_PATH%"
+  CFG: "%LOCAL.PROJECT_PATH%/cfg"
+PARAMETERS_ENV_CONFIG:
+  CONVERT_PARAM_FILE: "%LOCAL.PROJECT_PATH%/cfg/target/ConvertParamFile.py"
+  CONFIG_FOLDER: "%LOCAL.PROJECT_PATH%/configurations"
+REPORT:
+  CONFIG: "%LOCAL.PROJECT_PATH%/cfg/latex/report.cfg"
+  LOGO_PATH: "%LOCAL.PROJECT_PATH%/cfg/latex/img/bsc.png"

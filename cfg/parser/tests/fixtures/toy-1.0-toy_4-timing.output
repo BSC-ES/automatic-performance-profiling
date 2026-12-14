@@ -1,0 +1,36 @@
+# TOY performance report
+# generated: 2026-11-13T10:29:58
+# steps: 5   dt: 1800.0 s   work: 200   simulated years: 0.00028539
+# layout: atmos=0-1 ocean=2-3 
+#
+# summary (seconds; sypd = simulated years per wall day)
+component,ranks,first_rank,last_rank,cells,cells_per_rank,mean_step_s,min_step_s,max_step_s,wall_s,sypd
+atmos,2,0,1,80000,40000,0.037624,0.037546,0.037818,0.188119,131.07446924
+ocean,2,2,3,20000,10000,0.009512,0.009361,0.009621,0.047561,518.44005607
+coupler,4,,,,,0.028275,0.028192,0.028463,0.141373,
+total,4,0,3,,,0.037648,0.037580,0.037846,0.188266,130.97173443
+Model speed excl overhead: 130.991442
+# checksum: 2.000406e+00
+#
+# timeseries (seconds per timestep, max over the ranks of the component)
+ts,component,seconds
+0,atmos,0.037818
+0,ocean,0.009470
+0,coupler,0.028463
+0,total,0.037846
+1,atmos,0.037615
+1,ocean,0.009361
+1,coupler,0.028277
+1,total,0.037632
+2,atmos,0.037546
+2,ocean,0.009621
+2,coupler,0.028220
+2,total,0.037594
+3,atmos,0.037570
+3,ocean,0.009494
+3,coupler,0.028192
+3,total,0.037580
+4,atmos,0.037570
+4,ocean,0.009616
+4,coupler,0.028221
+4,total,0.037585

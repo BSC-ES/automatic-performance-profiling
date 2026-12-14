@@ -1,0 +1,4 @@
+component,tasks,resolution,threads,grid_points
+atmos,2,T42,1,80000
+ocean,2,T42,1,20000
+model,4,T42,1,100000

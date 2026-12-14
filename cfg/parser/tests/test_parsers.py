@@ -2,7 +2,7 @@ import pytest
 
 from src.formats import dimemas, lucia, paramedir, test_info
 from src.mapping import Input
-from src.models import icon, ifs, nemo
+from src.models import icon, ifs, nemo, toy
 from conftest import FIXTURES
 
 
@@ -48,6 +48,34 @@ def test_icon_timing_reads_the_elapsed_time():
         str(FIXTURES / "icon-2024.10-bench_1-timing.output"))
 
     assert payload["time"] == pytest.approx(20.94)
+
+
+def test_toy_timing_reads_the_row_of_each_component():
+    timing_output = str(FIXTURES / "toy-1.0-toy_4-timing.output")
+
+    atmos = toy.parse_toy_timing(timing_output, "atmos")
+    ocean = toy.parse_toy_timing(timing_output, "ocean")
+
+    assert atmos["tasks"] == 2
+    assert atmos["sypd"] > 0
+    assert atmos["ts_per_second"] == pytest.approx(1 / atmos["avg_ts_time"])
+    # atmos sweeps four times the grid of ocean, so its timestep takes longer
+    assert atmos["avg_ts_time"] > ocean["avg_ts_time"]
+
+
+def test_toy_timing_rejects_a_component_the_run_does_not_have():
+    with pytest.raises(ValueError):
+        toy.parse_toy_timing(str(FIXTURES / "toy-1.0-toy_4-timing.output"), "ice")
+
+
+def test_toy_load_averages_the_reports_of_the_splits():
+    timing_output = str(FIXTURES / "toy-1.0-toy_4-timing.output")
+    entry = Input(format="toy-timing", files=(timing_output, timing_output))
+
+    payload = toy.load(entry, "toy_4", "ocean")
+
+    assert payload["tasks"] == 2
+    assert len(payload["splits"]) == 2
 
 
 def test_icon_timer_reports_of_every_split_are_averaged():

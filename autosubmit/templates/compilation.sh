@@ -245,6 +245,44 @@ function compile_hw()
     fi
 }
 
+# Brief: Compile TOY for the selected architecture.
+# Global: cfg, project, binaries, platform, model, arch_name.
+function compile_toy()
+{
+    local env_file=${cfg}/arch/${platform}/${model}/${arch_name}.env
+    local src_dir=${project}/toy
+    local build_dir=${binaries}/${arch_name}
+    local probe=${binaries}/${arch_name}.probe
+    local cxx candidate
+
+    [ -f "${env_file}" ] && . ${env_file}
+
+    mkdir -p ${build_dir}
+
+    # An MPI wrapper may exist but still fail to compile.
+    cxx=${TOY_CXX:-}
+    if [ -z "${cxx}" ]; then
+        for candidate in mpicxx mpiicpc mpiicpx; do
+            command -v ${candidate} >/dev/null 2>&1 || continue
+            if printf 'int main() { return 0; }\n' | ${candidate} -x c++ - -o ${probe} >/dev/null 2>&1; then
+                cxx=${candidate}
+                rm -f ${probe}
+                break
+            fi
+            echo "[WARNING] ${candidate} is in PATH but cannot compile, skipping it" >&2
+        done
+    fi
+    if [ -z "${cxx}" ]; then
+        echo "[ERROR] no working MPI C++ compiler found (mpicxx, mpiicpc, mpiicpx)." >&2
+        echo "        Install MPI, load its module, or set TOY_CXX in ${env_file}." >&2
+        exit 1
+    fi
+
+    rsync -a ${src_dir}/ ${build_dir}/
+    make -C ${build_dir} -B CXX="${cxx}" EXTRAE="${TOY_EXTRAE:-0}"
+    echo "[INFO] ${build_dir}/toy built with ${cxx} (EXTRAE=${TOY_EXTRAE:-0})"
+}
+
 ###################
 # Start script
 ###################

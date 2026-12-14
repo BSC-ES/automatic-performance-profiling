@@ -6,7 +6,7 @@ Adding a model is one module under :mod:`src.models` plus one entry in
 """
 
 from .formats import dimemas, lucia, paramedir, test_info
-from .models import icon, ifs, nemo
+from .models import icon, ifs, nemo, toy
 
 # Loaders for data that belongs to one component: (entry, case, component) -> dict
 COMPONENT_FORMATS = {
@@ -15,6 +15,7 @@ COMPONENT_FORMATS = {
     "icon-timing": icon.load_timing,
     "icon-timer-report": icon.load_timer_report,
     "paramedir": paramedir.load,
+    "toy-timing": toy.load,
 }
 
 # Loaders for data that belongs to the case as a whole: (entry, case, component) -> {case: dict}

@@ -41,6 +41,12 @@ case "${model}" in
         test_info_patterns="*test_info.csv *test_info.yaml"
         component_specs+=("nemo|nemo-timing|timing.output")
     ;;
+    "toy")
+        # One report per run holds every component, the loader picks the row of the component it is asked for
+        for toy_component in "${components[@]}"; do
+            component_specs+=("${toy_component}|toy-timing|*-timing.output")
+        done
+    ;;
     "hpcw")
         test_info_patterns="*test_info.csv *test_info.yaml"
         if [ "${component}" == "icon" ]; then

@@ -97,6 +97,27 @@ function clone_hpcw()
     git checkout ${branch}
 }
 
+#####################################################################################################################
+# Brief: The toy model is built from the toy/ folder of this repository, so there is nothing to clone
+#####################################################################################################################
+function clone_toy()
+{
+    echo "[INFO] toy has no sources to clone, it is built from ${project}/toy"
+}
+
+################################################################################
+# Brief: Create the venv that runs the post-processing, so the local platform needs no
+#        system python with numpy, pandas, matplotlib, scipy and PyYAML
+################################################################################
+function setup_local_python()
+{
+    local venv=${project}/.venv-postprocessing
+
+    [ -x ${venv}/bin/python ] && return 0
+    python3 -m venv ${venv} || return 1
+    ${venv}/bin/pip install -q ${project}/cfg/parser || return 1
+}
+
 function clone_tracing()
 {
     if [ ! -d ${root_dir}/magiccut ]; then 
@@ -112,6 +133,8 @@ source ${env_sources}
 set +u
 export PYTHONPATH=$PYTHONPATH:${project}
 set -u
+
+[ "${platform}" = "local" ] && { setup_local_python || exit 1; }
 
 mkdir -p ${compilation}
 mkdir -p ${inidata}

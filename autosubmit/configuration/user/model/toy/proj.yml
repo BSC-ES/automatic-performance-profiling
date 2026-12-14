@@ -1,0 +1,64 @@
+# MODEL CONFIG
+MODEL:
+  NAME: toy
+  COMPONENTS: [atmos, ocean]
+  REPORT_COMPONENTS: [atmos, ocean]
+  # The toy is built from the toy/ folder of this repository, there is nothing to clone
+  ORIGIN: ""
+  BRANCH: none
+
+  # Binaries to compile, from cfg/arch/<platform>/toy/: the plain one and the traced one
+  ARCH_NAMES: [toy_prod, toy_trace]
+
+# EXPERIMENT CONFIG
+EXPERIMENT:
+  # Must be a key of configurations/model/toy/resolutions.sh
+  RESOLUTION: T42
+  TEST_STEPS: 20
+  OUTPUT: false
+
+# TRACE CONFIG
+TRACING:
+  TIMESTEP_ZERO: false
+  TRACE_STEPS: 6
+
+  # CONFIG FOR USER FUNCTIONS
+  USER_FUNCTIONS_PROC: 2
+  USER_FUNCTIONS_THREADS: 1
+
+  TEST_NAMES: [T42]
+  NAMES:      [toy_trace_4]
+  PROCESSORS: [4]
+  THREADS:    [1]
+  TEST_CONFIG: T42
+  ARCH_NAME: toy_trace
+
+# STRONG SCALING CONFIG
+STRONGSCALING:
+  TEST_NAMES: [T42, T42, T42]
+  NAMES:      [toy_2, toy_4, toy_8]
+  PROCESSORS: [2, 4, 8]
+  THREADS:    [1, 1, 1]
+  TEST_CONFIG: T42
+  ARCH_NAME: toy_prod
+
+# WEAKSCALING CONFIG
+# The grid of every resolution comes from configurations/model/toy/resolutions.sh; the processors
+# grow with it so that each rank keeps the same number of grid points.
+WEAKSCALING:
+  NAMES:      [T21, T42, T85]
+  TEST_NAMES: [T21, T42, T85]
+  PROCESSORS: [2, 8, 32]
+  THREADS:    [1, 1, 1]
+  RESOLUTION: [T21, T42, T85]
+  TEST_CONFIG: T21
+  ARCH_NAME: toy_prod
+
+# COMPILATION EFFICIENCY CONFIG
+COMPILATION_EFFICIENCY:
+  TEST_NAMES: [toy_prod, toy_trace]
+  ARCH_NAMES: [toy_prod, toy_trace]
+  NAMES:      [prod_4, trace_4]
+  PROCESSORS: [4, 4]
+  THREADS:    [1, 1]
+  TEST_CONFIG: T42
