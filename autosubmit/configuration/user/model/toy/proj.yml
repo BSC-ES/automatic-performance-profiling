@@ -8,7 +8,7 @@ MODEL:
   BRANCH: none
 
   # Binaries to compile, from cfg/arch/<platform>/toy/: the plain one and the traced one
-  ARCH_NAMES: [toy_prod, toy_trace]
+  ARCH_NAMES: [toy_prod, toy_trace, toy_slow]
 
 # EXPERIMENT CONFIG
 EXPERIMENT:
@@ -59,9 +59,9 @@ WEAKSCALING:
 
 # COMPILATION EFFICIENCY CONFIG
 COMPILATION_EFFICIENCY:
-  TEST_NAMES: [toy_prod, toy_trace]
-  ARCH_NAMES: [toy_prod, toy_trace]
-  NAMES:      [prod_4, trace_4]
-  PROCESSORS: [4, 4]
-  THREADS:    [1, 1]
+  TEST_NAMES: [toy_prod, toy_prod, toy_prod, toy_slow, toy_slow, toy_slow]
+  ARCH_NAMES: [toy_prod, toy_prod, toy_prod, toy_slow, toy_slow, toy_slow]
+  NAMES:      [prod_2, prod_4, prod_8, slow_2, slow_4, slow_8]
+  PROCESSORS: [2, 4, 8, 2, 4, 8]
+  THREADS:    [1, 1, 1, 1, 1, 1]
   TEST_CONFIG: T42

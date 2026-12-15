@@ -279,7 +279,7 @@ function compile_toy()
     fi
 
     rsync -a ${src_dir}/ ${build_dir}/
-    make -C ${build_dir} -B CXX="${cxx}" EXTRAE="${TOY_EXTRAE:-0}"
+    make -C ${build_dir} -B CXX="${cxx}" EXTRAE="${TOY_EXTRAE:-0}" CXXFLAGS="${CXXFLAGS:-}" -j ${build_tasks} >/dev/null
     echo "[INFO] ${build_dir}/toy built with ${cxx} (EXTRAE=${TOY_EXTRAE:-0})"
 }
 
