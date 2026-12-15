@@ -48,6 +48,14 @@ def test_a_case_without_a_value_is_left_out(capsys):
     assert "bench_2 has no sypd value" in capsys.readouterr().out
 
 
+def test_a_case_without_resources_is_left_out(capsys):
+    rows = summary_rows("sypd", {"bench_1": {"tasks": 0, "sypd": 1.0},
+                                 "bench_2": {"tasks": 200, "sypd": 1.5}})
+
+    assert list(rows) == []
+    assert "bench_2 has no positive total resources" in capsys.readouterr().out
+
+
 def test_the_ideal_line_extrapolates_the_base_case():
     assert ideal_value(2.0, 100, 400, "sypd") == pytest.approx(8.0)
     assert ideal_value(10.0, 100, 400, "time") == pytest.approx(2.5)

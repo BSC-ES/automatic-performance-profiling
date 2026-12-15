@@ -1365,6 +1365,12 @@ def generate_scalability_summary(
         case_tasks = int(case_data["tasks"])
         case_threads = int(case_data.get("threads", 1))
         case_total_resources = int(case_data.get("total_resources", case_tasks))
+        if case_total_resources <= 0 or base_case_total_resources <= 0:
+            print(
+                f"[WARNING] {case} has no positive total resources, "
+                "it is left out of the scalability summary"
+            )
+            continue
         resource_increase = case_total_resources / base_case_total_resources
         if higher_is_better(scalability_variable):
             speedup = speed / base_case_speed
