@@ -589,6 +589,14 @@ function add_weakscaling() {
         --add-csv ${run_root}/${current_member}/${current_member}.csv \
         --add-caption "Weak scaling: the resolution in grid points of every component and the number of grid points of each case, one row per case. The problem size grows with the number of processing units, so the workload per processing unit must stay constant."
 
+    python3 ${cfg}/latex/ReportGenerator.py \
+        -O ${report_full_path}.pkl \
+        -S "Multi Experiment" \
+        -s $member_title \
+        -ss "Results" \
+        --add-img ${run_root}/${current_member}/${current_member}.png \
+        --add-caption "Weak scaling of ${report_model^^}: timesteps per second (1/s) of every case against the total number of processing units. In the ideal case the throughput stays constant as the problem size and the resources grow together."
+
     for component in "${components[@]}"; do
         python3 ${cfg}/latex/ReportGenerator.py \
             -O ${report_full_path}.pkl \
@@ -597,6 +605,14 @@ function add_weakscaling() {
             -ss "${component^^} Results" \
             --add-csv ${run_root}/${current_member}/${component}_${current_member}.csv \
             --add-caption "Weak scaling of the ${component^^} component: the number of MPI tasks, the resolution, the timesteps per second (1/s) and the number of grid points of each case. The timesteps per second must stay constant when the problem size grows with the resources."
+
+        python3 ${cfg}/latex/ReportGenerator.py \
+            -O ${report_full_path}.pkl \
+            -S "Multi Experiment" \
+            -s $member_title \
+            -ss "${component^^} Results" \
+            --add-img ${run_root}/${current_member}/${component}_${current_member}.png \
+            --add-caption "Weak scaling of the ${component^^} component of ${report_model^^}: timesteps per second (1/s) of every case against the total number of processing units. In the ideal case the throughput stays constant as the problem size and the resources grow together."
     done
 }
 
