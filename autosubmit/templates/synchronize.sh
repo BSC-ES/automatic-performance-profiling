@@ -57,4 +57,7 @@ case ${hpc_type} in
         ignored_dirs=( --exclude={"docs/","autosubmit/",".git/"} )
         rsync -avzL "${ignored_dirs[@]}" ${local_proj}/ ${hpc_user}@${hpc_host}:${hpc_proj}
     ;;
+    *)
+        echo "[WARNING] Skipping unknown HPC type: ${hpc_type}"
+    ;;
 esac

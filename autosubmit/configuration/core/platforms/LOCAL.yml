@@ -14,13 +14,13 @@ TRACING_CUSTOM_DIRECTIVES: ""
 CONFIG:
   MAXWAITINGJOBS: 1
 
-# The paths defaults.yml derived point at the scratch copy, so a local experiment has to repeat them.
+# The paths are repeated because defaults.yml binds them to the scratch location before this file.
 COMMON_PATH_LOCATIONS:
-  PROJECT_ROOT: "%LOCAL.PROJECT_PATH%"
-  CFG: "%LOCAL.PROJECT_PATH%/cfg"
+  PROJECT_ROOT: "%CURRENT_ROOTDIR%/proj/%PROJECT.PROJECT_DESTINATION%"
+  CFG: "%CURRENT_ROOTDIR%/proj/%PROJECT.PROJECT_DESTINATION%/cfg"
 PARAMETERS_ENV_CONFIG:
-  CONVERT_PARAM_FILE: "%LOCAL.PROJECT_PATH%/cfg/target/ConvertParamFile.py"
-  CONFIG_FOLDER: "%LOCAL.PROJECT_PATH%/configurations"
+  CONVERT_PARAM_FILE: "%CURRENT_ROOTDIR%/proj/%PROJECT.PROJECT_DESTINATION%/cfg/target/ConvertParamFile.py"
+  CONFIG_FOLDER: "%CURRENT_ROOTDIR%/proj/%PROJECT.PROJECT_DESTINATION%/configurations"
 REPORT:
-  CONFIG: "%LOCAL.PROJECT_PATH%/cfg/latex/report.cfg"
-  LOGO_PATH: "%LOCAL.PROJECT_PATH%/cfg/latex/img/bsc.png"
+  CONFIG: "%CURRENT_ROOTDIR%/proj/%PROJECT.PROJECT_DESTINATION%/cfg/latex/report.cfg"
+  LOGO_PATH: "%CURRENT_ROOTDIR%/proj/%PROJECT.PROJECT_DESTINATION%/cfg/latex/img/bsc.png"
