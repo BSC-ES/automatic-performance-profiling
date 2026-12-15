@@ -63,7 +63,6 @@ function post_hw_benchmarks()
 }
 
 # Run postprocessing
-module purge
 . ${env_sources}
 
 current_member=$(echo "%TASKTYPE%" | grep -oE "COMPILATION_EFFICIENCY|STRONGSCALING|WEAKSCALING|TRACING|HW_BENCHMARKS")
