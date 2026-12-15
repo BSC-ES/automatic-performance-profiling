@@ -43,12 +43,15 @@ STRONGSCALING:
   ARCH_NAME: toy_prod
 
 # WEAKSCALING CONFIG
-# The grid of every resolution comes from configurations/model/toy/resolutions.sh; the processors
-# grow with it so that each rank keeps the same number of grid points.
+# The grid of every resolution comes from configurations/model/toy/resolutions.sh; each case gets
+# BASE_PROCS scaled by its grid points over the BASE_RESOLUTION ones so every rank keeps the same
+# number of grid points.
 WEAKSCALING:
+  BASE_PROCS: 2
+  BASE_RESOLUTION: T21
   NAMES:      [T21, T42, T85]
   TEST_NAMES: [T21, T42, T85]
-  PROCESSORS: [2, 8, 32]
+  PROCESSORS: [1, 1, 1]
   THREADS:    [1, 1, 1]
   RESOLUTION: [T21, T42, T85]
   TEST_CONFIG: T21

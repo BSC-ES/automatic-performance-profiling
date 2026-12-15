@@ -28,6 +28,29 @@ function toy_grid()
     echo "--grid ${grid%,}"
 }
 
+# Brief: Total grid points of every component of a resolution.
+# Global: project, components. Parameter: resolution name. Returns cells on stdout.
+function toy_total_cells()
+{
+    local resolution=$1
+    local component cells total=0
+
+    # shellcheck source=proj/auto-performance-profiling/configurations/model/toy/resolutions.sh
+    . ${project}/configurations/model/toy/resolutions.sh
+
+    for component in "${components[@]}"; do
+        cells=${toy_resolutions[${component}_${resolution}]:-}
+        if [ -z "${cells}" ]; then
+            echo "[ERROR] resolution '${resolution}' has no '${component}_${resolution}' entry in" >&2
+            echo "        ${project}/configurations/model/toy/resolutions.sh" >&2
+            return 1
+        fi
+        total=$((total + cells))
+    done
+
+    echo ${total}
+}
+
 # Brief: Build the platform's MPI launcher command.
 # Global: platform. Parameter: process count.
 function toy_launcher()
@@ -62,7 +85,15 @@ function run_toy()
 
     [ -f "${env_file}" ] && . ${env_file}
 
-    [ ${current_member} = "weakscaling" ] && resolution="%CURRENT_RESOLUTION%"
+    if [ ${current_member} = "weakscaling" ]; then
+        resolution="%CURRENT_RESOLUTION%"
+        local base_nproc="%WEAKSCALING.BASE_PROCS%"
+        local base_resolution="%WEAKSCALING.BASE_RESOLUTION%"
+        local base_cells resolution_cells
+        base_cells=$(toy_total_cells "${base_resolution}") || exit 1
+        resolution_cells=$(toy_total_cells "${resolution}") || exit 1
+        nproc=$((base_nproc * resolution_cells / base_cells))
+    fi
     [ ${current_member} = "tracing" ] && test_steps="%TRACING.TRACE_STEPS%"
 
     if [ ! -x "${toy_bin}" ]; then

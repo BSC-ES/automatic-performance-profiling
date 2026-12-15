@@ -208,14 +208,17 @@ Weak Scaling
 ^^^^^^^^^^^^
 
 The Weak Scaling configuration differs from the rest, since the test names indicate the resolution
-and each case keeps the same number of grid points per rank while the grid grows. This test is
+and each case keeps the same number of grid points per rank while the grid grows. The processors of
+every case are computed from the base case: ``BASE_PROCS`` scaled by the grid points of the case over
+the grid points of ``BASE_RESOLUTION``, both taken from the resolution table above. This test is
 disabled by default, like in every model.
 
 The following list variables have to be the same length:
 
 * TEST_NAMES: List of resolutions to run for each test.
 * NAMES: List of unique names for each test.
-* PROCESSORS: List of processors used by each test.
+* PROCESSORS: List of processors requested by Autosubmit per task; the value is overridden by the
+  computed one at run time, so one entry per test is enough.
 * THREADS: List of threads used by each test.
 * RESOLUTION: List of resolutions run by each test, keys of the resolution table above.
 * TEST_CONFIG: Resolution of the base case.
@@ -226,9 +229,11 @@ The following list variables have to be the same length:
 
   # WEAKSCALING CONFIG
   WEAKSCALING:
+    BASE_PROCS: 2
+    BASE_RESOLUTION: T21
     NAMES:      [T21, T42, T85]
     TEST_NAMES: [T21, T42, T85]
-    PROCESSORS: [2, 8, 32]
+    PROCESSORS: [1, 1, 1]
     THREADS:    [1, 1, 1]
     RESOLUTION: [T21, T42, T85]
     TEST_CONFIG: T21

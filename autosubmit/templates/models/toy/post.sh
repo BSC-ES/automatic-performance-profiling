@@ -83,6 +83,16 @@ function post_toy()
     fi
 
     model_tasks=${test_procs[$i]}
+    if [ "${current_member}" = "weakscaling" ]; then
+        local base_nproc="%WEAKSCALING.BASE_PROCS%"
+        local base_resolution="%WEAKSCALING.BASE_RESOLUTION%"
+        local base_cells=0 resolution_cells=0
+        for component in "${components[@]}"; do
+            resolution_cells=$((resolution_cells + ${toy_resolutions[${component}_${resolution}]:-0}))
+            base_cells=$((base_cells + ${toy_resolutions[${component}_${base_resolution}]:-0}))
+        done
+        model_tasks=$((base_nproc * resolution_cells / base_cells))
+    fi
     model_threads=${test_threads[$i]:-1}
     model_resolution=${resolution}
     model_sypd=$(toy_report_sypd ${toy_report} total)
