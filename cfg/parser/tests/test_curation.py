@@ -9,6 +9,7 @@ from src.curation import (
     multiexperiment_comparison,
     tracking_counter_scalability,
     tracking_mpi_scalability,
+    weakscaling_plot,
 )
 
 
@@ -195,3 +196,33 @@ def test_the_two_figures_are_written_for_each_component(tmp_path):
     )
     for name in expected:
         assert (tmp_path / name).stat().st_size > 0
+
+
+def test_weakscaling_plot_writes_model_and_component_figures(tmp_path):
+    experiments = [
+        FakeExperiment(
+            {
+                case: {
+                    "tasks": tasks,
+                    "total_resources": tasks,
+                    "ts_per_second": 1.0,
+                    "components": {
+                        "nemo": {
+                            "tasks": tasks,
+                            "total_resources": tasks,
+                            "ts_per_second": 1.0,
+                        }
+                    },
+                }
+            },
+            components=("nemo",),
+            name=case,
+        )
+        for case, tasks in (("case_1", 1), ("case_2", 2))
+    ]
+
+    weakscaling_plot(experiments, str(tmp_path / "weakscaling.png"))
+    weakscaling_plot(experiments, str(tmp_path / "nemo_weakscaling.png"), "nemo")
+
+    assert (tmp_path / "weakscaling.png").stat().st_size > 0
+    assert (tmp_path / "nemo_weakscaling.png").stat().st_size > 0

@@ -74,6 +74,7 @@ def plotter(
     title: str = None,
     highlight_outliers=False,
     plot_ideal=True,
+    scalability_type="strongscaling",
     scatter_labels=True,
     error_bars=False,
 ):
@@ -93,6 +94,8 @@ def plotter(
             says nothing about what is plotted, so pass a descriptive one.
         highlight_outliers (bool, optional): Mark the cases that depart from Amdahl's law.
         plot_ideal (bool, optional): Draw the ideal scaling line. Defaults to True.
+        scalability_type (str, optional): ``"strongscaling"`` (default) or ``"weakscaling"``;
+            weak scaling draws the ideal line flat at the value of the lowest processor count.
         scatter_labels (bool, optional): Name every case beside its point.
         error_bars (bool, optional): Draw the standard deviation of the splits.
 
@@ -185,10 +188,14 @@ def plotter(
         x_range = abs(float(x_max) - float(x_min))
         y_range = abs(float(y_max) - float(y_min))
         if plot_ideal:
-            ideal_range = np.arange(x_min, x_max, 1)
-            ideal_values = [
-                ideal_value(y[0], x[0], _x, y_label) for _x in ideal_range
-            ]
+            ideal_range = np.arange(x_min, x_max + 1, 1)
+            if scalability_type == "weakscaling":
+                base_index = int(np.argmin(x))
+                ideal_values = np.full(ideal_range.shape, y[base_index])
+            else:
+                ideal_values = [
+                    ideal_value(y[0], x[0], _x, y_label) for _x in ideal_range
+                ]
             plt.plot(
                 ideal_range,
                 ideal_values,

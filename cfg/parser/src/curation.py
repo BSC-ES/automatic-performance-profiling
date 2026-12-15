@@ -7,6 +7,8 @@ it embeds. ``Log`` collects the text of the tables, and ``function_curated_summa
 ``*_plot``/``*_summary`` pairs cover the user-function, MPI and scalability views.
 """
 
+from types import SimpleNamespace
+
 import numpy as np
 from .plotting import plotter
 from .scaling import higher_is_better, scalability_label
@@ -1793,18 +1795,70 @@ def generate_weakscaling_data(experiments: list, component_to_report: str = "") 
     return log
 
 
+def weakscaling_plot(
+    experiments: list, filename: str, component: str = ""
+) -> None:
+    """Plot the throughput of every case of a weak scaling test.
+
+    Args:
+        experiments (list): The per-case ``TimingInformation`` objects of the test.
+        filename (str): Path of the png.
+        component (str, optional): Component to plot; the whole model when empty.
+    """
+    data = {}
+    for experiment in experiments:
+        for case in experiment.cases:
+            data[case] = experiment.data[case]
+
+    components = experiments[0].components
+    merged = SimpleNamespace(
+        experiment_name="Weak scaling",
+        cases=list(data),
+        components=components,
+        components_cases={
+            name: [case for case in data if name in data[case].get("components", {})]
+            for name in components
+        },
+        data=data,
+    )
+    plotter(
+        data=[merged],
+        component=component,
+        x_label="total_resources",
+        x_axis_label="Total resources (tasks x threads)",
+        y_label="ts_per_second",
+        y_axis_label=scalability_label("ts_per_second"),
+        filename=filename,
+        title="Weak scaling"
+        + (f" ({component})" if component else " (whole model)"),
+        highlight_outliers=False,
+        plot_ideal=True,
+        scalability_type="weakscaling",
+        scatter_labels=True,
+        error_bars=True,
+    )
+
+
 def weakscaling_compute(experiments: list, file_out: str) -> None:
     import os
 
     model_ws_data = generate_weakscaling_data(experiments)
     model_ws_data.save(file_out)
 
+    base_name = os.path.splitext(file_out)[0]
+    weakscaling_plot(experiments, base_name + ".png")
+
     components = experiments[0].components
+    dn = os.path.dirname(file_out)
     for component in components:
-        dn = os.path.dirname(file_out)
         fn = component + "_" + os.path.basename(file_out)
         component_ws_data = generate_weakscaling_data(experiments, component)
         component_ws_data.save(os.path.join(dn, fn))
+        weakscaling_plot(
+            experiments,
+            os.path.join(dn, component + "_" + os.path.basename(base_name) + ".png"),
+            component,
+        )
 
 
 def find_common_cases_and_functions(experiments):
