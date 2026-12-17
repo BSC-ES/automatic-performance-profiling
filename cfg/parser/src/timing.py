@@ -121,11 +121,36 @@ class TimingInformation:
         """Close the merge: order the cases, flatten a single component, find functions."""
         if len(self.components) == 1:
             self._merge_single_component()
+        self._merge_split_ts_per_second()
         self._compute_total_resources()
         self._setup_cases()
         if self._has_counters():
             self._derive_function_times()
             self.functions = self.find_functions()
+
+    def _merge_split_ts_per_second(self):
+        """Store the per-split ``ts_per_second`` of the components in the case splits.
+
+        The case ``ts_per_second`` is the slowest component (the minimum the components
+        set), so its per-split counterpart is the minimum of the component values of the
+        same split.
+        """
+        for case_data in self.data.values():
+            component_values = [
+                [split["ts_per_second"] for split in component["splits"]]
+                for component in case_data.get("components", {}).values()
+                if component.get("splits")
+                and all("ts_per_second" in split for split in component["splits"])
+            ]
+            if not component_values:
+                continue
+            per_split = [min(values) for values in zip(*component_values)]
+            splits = case_data.get("splits")
+            if splits is None:
+                case_data["splits"] = [{"ts_per_second": value} for value in per_split]
+            else:
+                for split, value in zip(splits, per_split):
+                    split["ts_per_second"] = value
 
     def _compute_total_resources(self):
         """Set ``total_resources = tasks × threads`` on every case and component.

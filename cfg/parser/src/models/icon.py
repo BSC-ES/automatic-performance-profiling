@@ -4,8 +4,6 @@ import re
 
 from ..splits import aggregate
 
-SCALABILITY_METRIC = "time"
-
 
 def parse_icon_timing(timing_fn: str) -> dict:
     """Parse the GNU ``\\time`` output of an ICON run written with ``@hpcw-time:``.
@@ -142,7 +140,7 @@ def load_timing(entry, case: str, component: str) -> dict:
         dict: Component payload merged into the case by the caller.
     """
     payloads = [parse_icon_timing(filename) for filename in entry.files]
-    return aggregate(payloads, SCALABILITY_METRIC)
+    return aggregate(payloads)
 
 
 def load_timer_report(entry, case: str, component: str) -> dict:
@@ -160,4 +158,4 @@ def load_timer_report(entry, case: str, component: str) -> dict:
         dict: Component payload merged into the case by the caller.
     """
     payloads = [parse_icon_timer_report(filename) for filename in entry.files]
-    return aggregate(payloads, SCALABILITY_METRIC)
+    return aggregate(payloads)

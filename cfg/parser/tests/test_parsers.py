@@ -34,6 +34,16 @@ def test_ifs_stat_from_a_real_run():
     assert payload["ts_per_second"] == pytest.approx(1.3323541666666663)
 
 
+def test_ifs_stat_reports_of_every_split_are_averaged():
+    ifs_file = str(FIXTURES / "oifs-48r1-bench_1-ifs.stat")
+    entry = Input(format="ifs-stat", files=(ifs_file, ifs_file))
+
+    payload = ifs.load(entry, "bench_1", "oifs")
+
+    assert payload["ts_per_second"] == pytest.approx(1.3323541666666663)
+    assert payload["splits"] == [{"ts_per_second": pytest.approx(1.3323541666666663)}] * 2
+
+
 def test_icon_timer_report_reads_the_real_total_row():
     payload = icon.parse_icon_timer_report(
         str(FIXTURES / "icon-2024.10-bench_1-timer.log"))
@@ -76,6 +86,17 @@ def test_toy_load_averages_the_reports_of_the_splits():
 
     assert payload["tasks"] == 2
     assert len(payload["splits"]) == 2
+
+
+def test_toy_total_load_averages_the_reports_of_the_splits():
+    timing_output = str(FIXTURES / "toy-1.0-toy_4-timing.output")
+    entry = Input(format="toy-total", files=(timing_output, timing_output))
+
+    payload = toy.load_total(entry, "toy_4")
+
+    assert payload["toy_4"]["tasks"] == 4
+    assert payload["toy_4"]["sypd"] == pytest.approx(130.97173443)
+    assert len(payload["toy_4"]["splits"]) == 2
 
 
 def test_icon_timer_reports_of_every_split_are_averaged():
@@ -142,6 +163,23 @@ def test_lucia_renames_the_coupling_components():
     assert sorted(payload["components"]) == ["RNFMAP", "nemo", "oifs"]
     assert payload["SYPD"] == pytest.approx(4.074)
     assert payload["cpl_cost"] == pytest.approx(15.348)
+    assert payload["components"]["nemo"]["sypd"] == pytest.approx(10.593)
+
+
+def test_lucia_averages_the_splits(tmp_path):
+    first = tmp_path / "table_1.csv"
+    second = tmp_path / "table_2.csv"
+    text = (FIXTURES / "ecearth4-lucia-lite-v2-table.csv").read_text()
+    first.write_text(text)
+    second.write_text(text.replace("Coupled,111,46,54.472,87.589,0.238,0.053,4.074,",
+                                   "Coupled,111,46,54.472,87.589,0.238,0.053,8.148,"))
+    entry = Input("lucia", (str(first), str(second)))
+
+    payload = lucia.load(entry, "bench_1", None)["bench_1"]
+
+    assert payload["sypd"] == pytest.approx(6.111)
+    assert [split["sypd"] for split in payload["splits"]] == pytest.approx([4.074, 8.148])
+    assert payload["splits"][0]["exec_time"] == pytest.approx(54.472)
     assert payload["components"]["nemo"]["sypd"] == pytest.approx(10.593)
 
 

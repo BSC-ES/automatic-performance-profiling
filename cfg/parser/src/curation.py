@@ -137,6 +137,24 @@ def go_to_dictionary_address(dictionary: dict, address: tuple[str]) -> dict:
     return dictionary
 
 
+def split_stdev(case_data: dict, metric: str):
+    """Standard deviation of a metric across the splits of a case.
+
+    Args:
+        case_data (dict): Case or component data, with its optional ``splits`` list.
+        metric (str): Metric to read from every split.
+
+    Returns:
+        float | None: The standard deviation, or None when no split reports the metric.
+    """
+    values = [
+        float(split[metric])
+        for split in case_data.get("splits", [])
+        if metric in split
+    ]
+    return np.std(values) if values else None
+
+
 def function_curated_summary(experiment_data: dict, filename: str):
     """
     Generates a summary of function performance metrics from experiment data and saves it to a file.
@@ -1381,13 +1399,9 @@ def generate_scalability_summary(
         efficiency = speedup / resource_increase
 
         speed_str = f"{speed:.1f}"
-        split_values = [
-            float(split[scalability_variable])
-            for split in case_data.get("splits", [])
-            if scalability_variable in split
-        ]
-        if split_values:
-            speed_str += f" ± {np.std(split_values):.2f}"
+        stdev = split_stdev(case_data, scalability_variable)
+        if stdev is not None:
+            speed_str += f" ± {stdev:.2f}"
 
         log.add(f"{case}, {case_total_resources}, {case_tasks}, {case_threads}, {speed_str}, {speedup:.1f}, {efficiency:.2f}")
 
@@ -1722,10 +1736,11 @@ def multiexperiment_comparison(
                 case_row += f", {exp_speed:.2f}"
 
                 if "splits" in experiment[corresponding_cases[i][j]]:
-                    exp_stdev = np.std(
-                        [float(split[scalability_variable]) for split in experiment[corresponding_cases[i][j]]["splits"]]
+                    exp_stdev = split_stdev(
+                        experiment[corresponding_cases[i][j]], scalability_variable
                     )
-                    case_row += f" ± {exp_stdev:.2f}"
+                    if exp_stdev is not None:
+                        case_row += f" ± {exp_stdev:.2f}"
 
                 if j > 0:
                     base_exp_speed = float(float(experiments[0][corresponding_cases[i][0]][scalability_variable]))
@@ -1787,9 +1802,13 @@ def generate_weakscaling_data(experiments: list, component_to_report: str = "") 
                 resolution = case_metrics["resolution"]
                 tasks = case_metrics["tasks"]
                 ts_per_second = float(case_metrics["ts_per_second"])
+                ts_str = f"{ts_per_second:.2f}"
+                stdev = split_stdev(case_metrics, "ts_per_second")
+                if stdev is not None:
+                    ts_str += f" ± {stdev:.2f}"
 
                 log.add(
-                    f"{conf}, {tasks}, {resolution}, {ts_per_second:.2f}, {grid_points}"
+                    f"{conf}, {tasks}, {resolution}, {ts_str}, {grid_points}"
                 )
 
     return log

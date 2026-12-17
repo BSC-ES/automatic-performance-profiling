@@ -9,8 +9,6 @@ from __future__ import annotations
 
 from ..splits import aggregate
 
-SCALABILITY_METRIC = "sypd"
-
 SUMMARY_COLUMNS = ("component", "ranks", "first_rank", "last_rank", "cells", "cells_per_rank",
                    "mean_step_s", "min_step_s", "max_step_s", "wall_s", "sypd")
 
@@ -63,4 +61,21 @@ def load(entry, case: str, component: str) -> dict:
         dict: Component payload merged into the case by the caller.
     """
     payloads = [parse_toy_timing(timing_fn, component) for timing_fn in entry.files]
-    return aggregate(payloads, SCALABILITY_METRIC)
+    return aggregate(payloads)
+
+
+def load_total(entry, case: str, component: str | None = None) -> dict:
+    """Parse the ``total`` row of the toy reports of one case and average its splits.
+
+    The ``total`` row is the case-level metric of the model.
+
+    Args:
+        entry (src.mapping.Input): Mapping entry with the matched files.
+        case (str): Case the files belong to.
+        component (str): Unused, the ``total`` row describes the whole model.
+
+    Returns:
+        dict: ``{case: {...}}`` with the case-level payload.
+    """
+    payloads = [parse_toy_timing(timing_fn, "total") for timing_fn in entry.files]
+    return {case: aggregate(payloads)}

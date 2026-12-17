@@ -8,8 +8,6 @@ import numpy as np
 
 from ..splits import aggregate
 
-SCALABILITY_METRIC = "sypd"
-
 
 def parse_nemo_namelist(nemo_namelist_fn: str) -> dict:
     """Parse the ``key = value`` pairs of a NEMO ``namelist_cfg``.
@@ -189,4 +187,4 @@ def load(entry, case: str, component: str) -> dict:
         dict: Component payload merged into the case by the caller.
     """
     payloads = [parse_nemo_timing(timing_fn) for timing_fn in entry.files]
-    return aggregate(payloads, SCALABILITY_METRIC)
+    return aggregate(payloads)

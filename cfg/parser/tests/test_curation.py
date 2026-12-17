@@ -2,10 +2,14 @@
 
 import csv
 
+import pytest
+
+from src import plotting
 from src.curation import (
     function_counter_plot,
     function_mpi_share_plot,
     generate_most_expensive_function_summary_data,
+    generate_weakscaling_data,
     multiexperiment_comparison,
     tracking_counter_scalability,
     tracking_mpi_scalability,
@@ -49,6 +53,23 @@ def test_the_comparison_header_keeps_one_column_per_build():
         "march SYPD (simulated years per day) (diff vs go in %)",
     ]
     assert len(rows[1]) == len(rows[0])
+
+
+def test_a_split_without_the_metric_does_not_break_the_comparison():
+    experiments = [
+        FakeExperiment(
+            {"case_1": {"total_resources": "112", "sypd": 1.0,
+                        "splits": [{"ts_per_second": 5.0}]}},
+            name="go",
+        ),
+        FakeExperiment(
+            {"case_1": {"total_resources": "112", "sypd": 1.2,
+                        "splits": [{"ts_per_second": 6.0}]}},
+            name="march",
+        ),
+    ]
+
+    assert "±" not in multiexperiment_comparison(experiments).text
 
 
 def test_a_function_missing_from_a_case_is_dashed(tmp_path):
@@ -226,3 +247,76 @@ def test_weakscaling_plot_writes_model_and_component_figures(tmp_path):
 
     assert (tmp_path / "weakscaling.png").stat().st_size > 0
     assert (tmp_path / "nemo_weakscaling.png").stat().st_size > 0
+
+
+def test_the_weakscaling_table_shows_the_split_deviation():
+    experiments = [
+        FakeExperiment(
+            {
+                case: {
+                    "tasks": tasks,
+                    "total_resources": tasks,
+                    "ts_per_second": 10.0,
+                    "components": {
+                        "nemo": {
+                            "tasks": tasks,
+                            "grid_points": 1000,
+                            "resolution": "T21",
+                            "ts_per_second": 10.0,
+                            **({"splits": [{"ts_per_second": 8.0},
+                                            {"ts_per_second": 12.0}]}
+                               if splits else {}),
+                        }
+                    },
+                }
+            },
+            components=("nemo",),
+            name=case,
+        )
+        for case, tasks, splits in (("case_1", 1, True), ("case_2", 2, False))
+    ]
+
+    rows = [
+        [cell.strip() for cell in row]
+        for row in csv.reader(generate_weakscaling_data(experiments, "nemo").text.splitlines())
+    ]
+
+    assert rows[0] == ["Config", "MPI Tasks", "Resolution",
+                       "Timesteps per second (1/s)", "Grid points"]
+    assert rows[1][3] == "10.00 ± 2.00"
+    assert rows[2][3] == "10.00"
+
+
+def test_the_weakscaling_plot_draws_the_split_error_bars(tmp_path, monkeypatch):
+    error_bars = []
+    monkeypatch.setattr(
+        plotting.plt, "errorbar",
+        lambda *args, **kwargs: error_bars.append(kwargs),
+    )
+    experiments = [
+        FakeExperiment(
+            {
+                case: {
+                    "tasks": tasks,
+                    "total_resources": tasks,
+                    "ts_per_second": 1.0,
+                    "components": {
+                        "nemo": {
+                            "tasks": tasks,
+                            "total_resources": tasks,
+                            "ts_per_second": 1.0,
+                            "splits": [{"ts_per_second": 0.9}, {"ts_per_second": 1.1}],
+                        }
+                    },
+                }
+            },
+            components=("nemo",),
+            name=case,
+        )
+        for case, tasks in (("case_1", 1), ("case_2", 2))
+    ]
+
+    weakscaling_plot(experiments, str(tmp_path / "nemo_weakscaling.png"), "nemo")
+
+    assert len(error_bars) == 1
+    assert error_bars[0]["yerr"] == pytest.approx([0.1, 0.1])

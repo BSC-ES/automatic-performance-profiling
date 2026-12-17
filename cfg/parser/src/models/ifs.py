@@ -1,5 +1,7 @@
 """IFS timestep statistics (``*-ifs.stat``)."""
 
+from ..splits import aggregate
+
 
 def parse_ifs_file(file):
     """Compute the timesteps per second from an IFS statistics file.
@@ -27,6 +29,9 @@ def parse_ifs_file(file):
 def load(entry, case: str, component: str) -> dict:
     """Parse the IFS statistics files of one component.
 
+    Every matched file is one split of the case, so the timestep metrics of all
+    of them are averaged.
+
     Args:
         entry (src.mapping.Input): Mapping entry with the matched files.
         case (str): Case the files belong to.
@@ -35,9 +40,5 @@ def load(entry, case: str, component: str) -> dict:
     Returns:
         dict: Component payload merged into the case by the caller.
     """
-    payload = {}
-    for filename in entry.files:
-        if payload:
-            print(f"[WARNING] {component}/{case}: several ifs.stat files, using {filename} only")
-        payload = parse_ifs_file(filename)
-    return payload
+    payloads = [parse_ifs_file(filename) for filename in entry.files]
+    return aggregate(payloads)

@@ -587,7 +587,7 @@ function add_weakscaling() {
         -s $member_title \
         -ss "Results" \
         --add-csv ${run_root}/${current_member}/${current_member}.csv \
-        --add-caption "Weak scaling: the resolution in grid points of every component and the number of grid points of each case, one row per case. The problem size grows with the number of processing units, so the workload per processing unit must stay constant."
+        --add-caption "Weak scaling: the resolution in grid points of every component and the number of grid points of each case, one row per case. The problem size grows with the number of processing units, so the workload per processing unit should stay constant."
 
     python3 ${cfg}/latex/ReportGenerator.py \
         -O ${report_full_path}.pkl \
@@ -604,7 +604,7 @@ function add_weakscaling() {
             -s $member_title \
             -ss "${component^^} Results" \
             --add-csv ${run_root}/${current_member}/${component}_${current_member}.csv \
-            --add-caption "Weak scaling of the ${component^^} component: the number of MPI tasks, the resolution, the timesteps per second (1/s) and the number of grid points of each case. The timesteps per second must stay constant when the problem size grows with the resources."
+            --add-caption "Weak scaling of the ${component^^} component: the number of MPI tasks, the resolution, the timesteps per second (1/s) as value ± standard deviation across the repetitions, and the number of grid points of each case. The timesteps per second should stay constant when the problem size grows with the resources."
 
         python3 ${cfg}/latex/ReportGenerator.py \
             -O ${report_full_path}.pkl \

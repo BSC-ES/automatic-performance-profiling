@@ -2,7 +2,7 @@
 
 A mapping entry may match several files of the same format, for instance
 ``run_bench_1/*/timing.output``: each of them is one repetition (split) of the same run.
-The metric is averaged and the individual values are kept under ``splits``, which the
+Every metric is averaged and the individual values are kept under ``splits``, which the
 report uses for its error bars.
 """
 
@@ -12,17 +12,15 @@ import numbers
 IDENTITY_KEYS = ("tasks",)
 
 
-def aggregate(payloads, metric: str) -> dict:
+def aggregate(payloads) -> dict:
     """Average the payloads of the splits of one case.
 
     Args:
         payloads (Iterable[dict]): One payload per file, as returned by a loader.
-        metric (str): Key the repetitions are measured on (``sypd``, ``time``, ...).
-            Its per-split values are kept under ``splits``.
 
     Returns:
-        dict: The averaged payload, with the per-split values under ``splits`` when
-        there is more than one.
+        dict: The averaged payload, with the scalar values of every split under
+        ``splits`` when there is more than one.
     """
     payloads = list(payloads)
     if not payloads:
@@ -31,22 +29,25 @@ def aggregate(payloads, metric: str) -> dict:
         return payloads[0]
 
     merged = _average(payloads)
-    values = [value for payload in payloads for value in _split_values(payload, metric)]
-    if len(values) > 1:
-        merged["splits"] = [{metric: value} for value in values]
+    reports = [report for payload in payloads for report in _split_reports(payload)]
+    if len(reports) > 1:
+        merged["splits"] = reports
     return merged
 
 
-def _split_values(payload: dict, metric: str) -> list:
-    """Return the metric of every split a payload reports.
+def _split_reports(payload: dict) -> list:
+    """Return one dict of scalar metrics per report of a payload.
 
-    A payload that already holds several reports (a concatenated file) contributes one
-    value per report.
+    A payload that already holds several reports (a concatenated file) contributes its
+    own ``splits`` list; otherwise its scalar numbers are the metrics of that report.
     """
     reported = payload.get("splits")
     if reported:
-        return [split[metric] for split in reported if metric in split]
-    return [payload[metric]] if metric in payload else []
+        return reported
+    return [
+        {key: value for key, value in payload.items()
+         if key not in IDENTITY_KEYS and _is_number(value)}
+    ]
 
 
 def _average(payloads: list) -> dict:
