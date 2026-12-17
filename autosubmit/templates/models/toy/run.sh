@@ -63,8 +63,8 @@ function toy_launcher()
             echo "srun -n ${nproc}"
         ;;
         *)
-            # Laptops have fewer cores than the test asks for; OpenMPI calls that oversubscribe
-            mpirun --version 2>/dev/null | grep -qi openmpi && oversubscribe="--oversubscribe"
+            # Laptops have fewer cores than the test asks for
+            mpirun --version 2>/dev/null | grep -qiE "open ?mpi" && oversubscribe="--oversubscribe"
             echo "mpirun ${oversubscribe} -n ${nproc}"
         ;;
     esac
