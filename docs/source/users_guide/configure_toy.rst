@@ -18,7 +18,7 @@ Requirements
 
 * **Autosubmit**, which manages the workflow and is required to run it. See the
   `installation guide <https://autosubmit.readthedocs.io/en/master/installation/index.html>`_.
-* **An MPI C++ compiler and the ``mpirun`` launcher**, to compile and run the model. On
+* **An MPI C++ compiler** and the ``mpirun`` launcher, to compile and run the model. On
   Debian/Ubuntu and macOS, OpenMPI can be installed with:
 
   .. code-block:: bash
@@ -31,7 +31,7 @@ Requirements
   On a machine with environment modules, add the machine's OpenMPI module name to
   ``cfg/arch/local/toy/toy_{prod,trace}.env``: every machine names the module differently, and the
   files carry one ``case "$(hostname)"`` branch per host (``bsceshub0*`` is the one shipped).
-* **``pdflatex``**, to generate the final PDF report. Without it the report stops after writing the ``.tex`` file.
+* **pdflatex**, to generate the final PDF report. Without it the report stops after writing the ``.tex`` file.
 * **Python 3.9+**, to install the Python requirements of the analysis (``cfg/parser/pyproject.toml``). These are installed automatically by the setup job
   into ``.venv-postprocessing`` in the project checkout.
 
