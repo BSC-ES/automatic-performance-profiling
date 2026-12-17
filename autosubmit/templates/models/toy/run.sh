@@ -78,8 +78,9 @@ function run_toy()
     local resolution="%EXPERIMENT.RESOLUTION%"
     local test_steps="%EXPERIMENT.TEST_STEPS%"
     local run_id="%CURRENT_NAME%"
+    local split="%SPLIT%"
     local nproc="%NUMPROC%"
-    local run_dir=${run_root}/${test_name}/run_${run_id}
+    local run_dir=${run_root}/${test_name}/run_${run_id}/${split}
     local toy_bin=${binaries}/${arch_name}/toy
     local grid launcher component_list
 

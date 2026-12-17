@@ -23,6 +23,7 @@ CASE_FORMATS = {
     "test_info": test_info.load,
     "lucia": lucia.load,
     "dimemas": dimemas.load,
+    "toy-total": toy.load_total,
 }
 
 ALL_FORMATS = {**COMPONENT_FORMATS, **CASE_FORMATS}

@@ -46,6 +46,7 @@ case "${model}" in
         for toy_component in "${components[@]}"; do
             component_specs+=("${toy_component}|toy-timing|*-timing.output")
         done
+        case_level_specs+=("toy-total|*-timing.output")
     ;;
     "hpcw")
         test_info_patterns="*test_info.csv *test_info.yaml"
@@ -148,6 +149,24 @@ tests=($(bashify_array "${tests}" true))
 names=($(bashify_array "${names}"))
 
 #####################################################################################################################
+# Brief: Writes the files line of a mapping entry; relative patterns also match the split level
+# Param:
+#   - $1: run name, e.g. 4n
+#   - $2: pattern relative to the run directory
+#####################################################################################################################
+function write_mapping_files()
+{
+    local name=$1
+    local pattern=$2
+
+    if [[ "${pattern}" == ../* ]]; then
+        echo "        files: run_${name}/${pattern}"
+    else
+        echo "        files: [\"run_${name}/${pattern}\", \"run_${name}/*/${pattern}\"]"
+    fi
+}
+
+#####################################################################################################################
 # Brief: Writes the mapping that declares which file belongs to which case, component and format
 # Global: names, component_specs, case_level_specs, test_info_patterns
 # Param:
@@ -178,7 +197,7 @@ function write_input_mapping()
             format=${spec%%|*}
             pattern=${spec#*|}
             echo "      - format: ${format}"
-            echo "        files: run_${name}/${pattern}"
+            write_mapping_files "${name}" "${pattern}"
         done
         for spec in "${component_specs[@]}"; do
             if [ -z "${spec}" ]; then
@@ -188,11 +207,7 @@ function write_input_mapping()
             pattern=${pattern//@CASE@/${name}}
             echo "      - component: ${component_name}"
             echo "        format: ${format}"
-            if [[ "${pattern}" == ../* ]]; then
-                echo "        files: run_${name}/${pattern}"
-            else
-                echo "        files: [\"run_${name}/${pattern}\", \"run_${name}/*/${pattern}\"]"
-            fi
+            write_mapping_files "${name}" "${pattern}"
             if [ -n "${counter}" ]; then
                 echo "        counter: ${counter}"
             fi

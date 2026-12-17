@@ -24,7 +24,8 @@ raw outputs -> collector.py -> <TEST_NAME>.json -> reporter.py (per test)  -> re
 
 No file name is inspected to decide what a file contains. Each mapping entry names its `format`,
 and the format selects the loader (`src/registry.py`). The formats are `nemo-timing`,
-`ifs-stat`, `icon-timing`, `icon-timer-report`, `toy-timing`, `paramedir` (needs `counter`), `dimemas` (needs
+`ifs-stat`, `icon-timing`, `icon-timer-report`, `toy-timing`, `toy-total` (the model
+`total` row of the toy reports), `paramedir` (needs `counter`), `dimemas` (needs
 `simulation` and `counter`), `lucia` and `test_info` (`.csv` or `.yaml`). `test_info` is a normal
 case-level `inputs` entry and is optional: a missing match is not warned about. `-i/--input-files`
 was removed and is rejected with a pointer to `--mapping`.
@@ -93,18 +94,19 @@ only the `run_<name>` directories declared in `<TEST>.NAMES` are read.
 | `nemo` | `nemo|nemo-timing|timing.output` | `*.csv` | — |
 | `hpcw` | `icon|icon-timer-report|icon_timer.log` or `nemo|nemo-timing|timing.output` | `*.csv`, `*.yaml` | — |
 | `ecearth4` | `oifs|ifs-stat|*-ifs.stat`, `nemo|nemo-timing|*-timing.output` (each if reported) | `*.csv` | — |
-| `toy` | one `toy-timing|*-timing.output` per reported component | `*.csv` | — |
+| `toy` | one `toy-timing|*-timing.output` per reported component; case-level `toy-total|*-timing.output` (the model `total` row) | `*.csv` | — |
 
-Every component pattern is written twice, `run_<case>/<pattern>` and `run_<case>/*/<pattern>`,
+Every pattern is written twice, `run_<case>/<pattern>` and `run_<case>/*/<pattern>`,
 so the run directory layout of the model does not matter: the split folders
 (`run_<case>/1/`, `run_<case>/2/`, ...) that every model is meant to use are read when present
 and a file written straight into the run directory is read otherwise.
 
 **Splits**: every file a pattern matches is one repetition of the same case. `src/splits.py`
 averages the numeric values of the payloads (recursing into the nested mappings), keeps `tasks`
-from the first one, and stores the per-split values of the scalability metric under `splits`
-(`[{"sypd": 9.4}, {"sypd": 9.6}]`), which is what `generate_scalability_summary()`,
-`multi_experiment_comparison()` and `plotting.py` read for their error bars. A single file means a
+from the first one, and stores every scalar metric of each split under `splits`
+(`[{"sypd": 9.4, "ts_per_second": 12.5}, {"sypd": 9.6, "ts_per_second": 12.8}]`), which is what
+`generate_scalability_summary()`, `multi_experiment_comparison()`, `generate_weakscaling_data()`
+and `plotting.py` read for their error bars. A single file means a
 single split and adds no `splits` key. `post.sh` therefore no longer concatenates the timing files
 nor averages the SYPD in bash.
 

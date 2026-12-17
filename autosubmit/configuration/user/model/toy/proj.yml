@@ -39,6 +39,7 @@ STRONGSCALING:
   NAMES:      [toy_2, toy_4, toy_8]
   PROCESSORS: [2, 4, 8]
   THREADS:    [1, 1, 1]
+  SPLITS: 3
   TEST_CONFIG: T42
   ARCH_NAME: toy_prod
 
@@ -54,6 +55,7 @@ WEAKSCALING:
   PROCESSORS: [1, 1, 1]
   THREADS:    [1, 1, 1]
   RESOLUTION: [T21, T42, T85]
+  SPLITS: 3
   TEST_CONFIG: T21
   ARCH_NAME: toy_prod
 
@@ -64,4 +66,5 @@ COMPILATION_EFFICIENCY:
   NAMES:      [prod_2, prod_4, prod_8, slow_2, slow_4, slow_8]
   PROCESSORS: [2, 4, 8, 2, 4, 8]
   THREADS:    [1, 1, 1, 1, 1, 1]
+  SPLITS: 3
   TEST_CONFIG: T42

@@ -1,14 +1,14 @@
-Configure TOY
-=============
+Configure the TOY model
+=======================
 
-``TOY`` is a small MPI/C++ model that ships with the tool (``toy/`` in the repository) so a whole APP
-experiment can be run and debugged without an HPC allocation, a model checkout or a release. It runs
-a timestep loop over two components (``atmos`` and ``ocean``) that exchange a coupling value, costs
-a fixed number of grid sweeps per timestep (``--work``, 200 by default), and writes a performance
-report on every run.
+The toy model is a small MPI/C++ model that ships with the tool (``toy/`` in the repository) so a
+whole APP experiment can be run and debugged without an HPC allocation, a model checkout or a
+release. It is meant to mimic the behavior of a real climate model: it runs a timestep loop over two
+components (``atmos`` and ``ocean``) that exchange a coupling value, costs a fixed number of grid
+sweeps per timestep (``--work``, 200 by default), and writes a performance report on every run.
 
 The experiment below runs on the machine you launch it from, through the reserved ``local``
-Autosubmit platform: no scheduler, no remote filesystem, no account. In order to configure TOY and
+Autosubmit platform. In order to configure TOY and
 the tests the workflow will run, you have to update the configuration file
 ``proj/auto-performance-profiling/autosubmit/configuration/user/model/toy/proj.yml`` located in your
 experiment root.
@@ -16,27 +16,24 @@ experiment root.
 Requirements
 ------------
 
-Autosubmit manages the workflow and is required to run it. If Autosubmit is not installed,
-you can check its `installation guide <https://autosubmit.readthedocs.io/en/master/installation/index.html>`_.
+* **Autosubmit**, which manages the workflow and is required to run it. See the
+  `installation guide <https://autosubmit.readthedocs.io/en/master/installation/index.html>`_.
+* **An MPI C++ compiler and the ``mpirun`` launcher**, to compile and run the model. On
+  Debian/Ubuntu and macOS, OpenMPI can be installed with:
 
-To compile and run the model, you need an MPI C++ compiler and the ``mpirun`` launcher.
+  .. code-block:: bash
 
-On Debian/Ubuntu and macOS you can install OpenMPI with the following commands:
+    # Debian/Ubuntu
+    sudo apt install libopenmpi-dev openmpi-bin
+    # macOS
+    brew install open-mpi
 
-.. code-block:: bash
-
-  # Debian/Ubuntu
-  sudo apt install libopenmpi-dev openmpi-bin
-  # macOS
-  brew install open-mpi
-
-On a machine with environment modules, add the machine's OpenMPI module name to
-``cfg/arch/local/toy/toy_{prod,trace}.env``: every machine names the module differently, and the
-files carry one ``case "$(hostname)"`` branch per host (``bsceshub0*`` is the one shipped).
-
-You also need ``pdflatex`` for the PDF. Without it the report stops after writing the ``.tex`` file. The
-Python requirements of the analysis (``cfg/parser/pyproject.toml``) are installed by the setup job
-into ``.venv-postprocessing`` in the project checkout, so the system Python needs none of them.
+  On a machine with environment modules, add the machine's OpenMPI module name to
+  ``cfg/arch/local/toy/toy_{prod,trace}.env``: every machine names the module differently, and the
+  files carry one ``case "$(hostname)"`` branch per host (``bsceshub0*`` is the one shipped).
+* **``pdflatex``**, to generate the final PDF report. Without it the report stops after writing the ``.tex`` file.
+* **Python 3.9+**, to install the Python requirements of the analysis (``cfg/parser/pyproject.toml``). These are installed automatically by the setup job
+  into ``.venv-postprocessing`` in the project checkout.
 
 Create the TOY experiment
 -------------------------
@@ -181,6 +178,8 @@ The possible variables to configure for Strong Scaling are:
 * NAMES: List of unique names for each test.
 * PROCESSORS: List of processors used by each test.
 * THREADS: List of threads used by each test.
+* SPLITS: Number of repetitions of the same test to run (defaults to 1). The analysis averages the
+  repetitions and reports their standard deviation.
 * TEST_CONFIG: Resolution on which the test will run.
 * ARCH_NAME: Arch to be used to run the model. It has to be defined in the MODEL.ARCH_NAMES list.
 
@@ -192,6 +191,7 @@ The possible variables to configure for Strong Scaling are:
     NAMES:      [toy_2, toy_4, toy_8]
     PROCESSORS: [2, 4, 8]
     THREADS:    [1, 1, 1]
+    SPLITS: 3
     TEST_CONFIG: T42
     ARCH_NAME: toy_prod
 
@@ -211,6 +211,8 @@ The following list variables have to be the same length:
 * PROCESSORS: List of processors requested by Autosubmit per task. The value is overridden by the
   computed one at run time, so one entry per test is enough.
 * THREADS: List of threads used by each test.
+* SPLITS: Number of repetitions of the same test to run (defaults to 1). The analysis averages the
+  repetitions and reports their standard deviation.
 * RESOLUTION: List of resolutions run by each test, keys of the resolution table above.
 * TEST_CONFIG: Resolution of the base case.
 * ARCH_NAME: Arch to be used to run the weak scaling model. It has to be defined in the
@@ -227,6 +229,7 @@ The following list variables have to be the same length:
     PROCESSORS: [1, 1, 1]
     THREADS:    [1, 1, 1]
     RESOLUTION: [T21, T42, T85]
+    SPLITS: 3
     TEST_CONFIG: T21
     ARCH_NAME: toy_prod
 
@@ -245,6 +248,8 @@ The following list variables have to be the same length:
 * NAMES: List of unique names for each test.
 * PROCESSORS: List of processors used by each test.
 * THREADS: List of threads used by each test.
+* SPLITS: Number of repetitions of the same test to run (defaults to 1). The analysis averages the
+  repetitions and reports their standard deviation.
 * TEST_CONFIG: Resolution on which the test will run.
 
 .. code-block:: yaml
@@ -256,6 +261,7 @@ The following list variables have to be the same length:
     NAMES:      [prod_2, prod_4, prod_8, slow_2, slow_4, slow_8]
     PROCESSORS: [2, 4, 8, 2, 4, 8]
     THREADS:    [1, 1, 1, 1, 1, 1]
+    SPLITS: 3
     TEST_CONFIG: T42
 
 Run the experiment

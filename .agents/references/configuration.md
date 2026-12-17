@@ -85,10 +85,11 @@ per-type extras (`EC_QUEUE`, `CUSTOM_DIRECTIVES`, `PROCESSORS_PER_NODE`, `MAX_WA
 `local` is reserved by Autosubmit and therefore **not** a `PLATFORMS` entry: it runs every job on the
 machine that runs the workflow (no scheduler, no ssh). Its defaults live in
 `core/platforms/LOCAL.yml`, which sets `LOGIN_PLATFORM`, `PROCESSORS_PER_NODE` and points
-`PROJECT_ROOT`/`CFG` at `LOCAL.PROJECT_PATH` (the checkout) instead of the scratch copy. Environment
-and arch files are looked up lower-cased (`cfg/env/local/`, `cfg/arch/local/<MODEL>/`).
-`remote_setup.sh::setup_local_python` installs the post-processing dependencies (from
-`cfg/parser/pyproject.toml`) into `.venv-postprocessing` in the project checkout, and
+`COMMON_PATH_LOCATIONS.PROJECT_ROOT`/`CFG` at `<expid>/proj/<PROJECT_DESTINATION>`, i.e. the clone the
+experiment was created from (there is no scratch copy; `%PROJDIR%` is unusable there because it falls
+back to `proj/project_files`). Environment and arch files are looked up lower-cased (`cfg/env/local/`,
+`cfg/arch/local/<MODEL>/`). `remote_setup.sh::setup_local_python` installs the post-processing
+dependencies (from `cfg/parser/pyproject.toml`) into `.venv-postprocessing` in that clone, and
 `cfg/env/local/environment.env` puts it first in `PATH`.
 
 ## `proj.yml` structure
