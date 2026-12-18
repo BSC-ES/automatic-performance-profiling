@@ -74,6 +74,8 @@ function compile_nemo()
 #####################################################################################################################
 function compile_ecearth4()
 {
+    local inidata=%EXPERIMENT.INIDATA%
+    local sed_inidata=${inidata//\//\\\/}
     # shellcheck source=proj/auto-performance-profiling/cfg/utils/ecearth4/se.sh
     . ${cfg}/utils/${model}/se.sh
 
@@ -128,7 +130,19 @@ function compile_ecearth4()
     cd ${arch_dir}/scripts/build || exit
     cp "${arch_file}" ../platforms
 
-    se user-settings.yml ../platforms/${arch_name}.yml compile-components.yml
+    sed -i "s/INIDATA/${sed_inidata}/" ../platforms/${arch_name}.yml
+
+    local se_log
+    se_log=$(mktemp)
+    se user-settings.yml ../platforms/${arch_name}.yml compile-components.yml >"${se_log}" 2>&1
+    local se_status=$?
+    cat "${se_log}" >&2
+    if [ ${se_status} -ne 0 ] || grep -q "STOPPING SimpleScriptEngine due to task error" "${se_log}"; then
+        echo "[ERROR] EC-Earth 4 compilation failed for ${arch_name}" >&2
+        rm -f "${se_log}"
+        return 1
+    fi
+    rm -f "${se_log}"
 }
 
 #####################################################################################################################
