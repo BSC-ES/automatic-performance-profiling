@@ -170,6 +170,13 @@ function parse_multiprog()
 
     while IFS= read -r line; do
         local procs_range=$(echo ${line} | awk -F ' ' '{print $1}')
+        local range a b shifted=""
+        for range in ${procs_range//,/ }; do
+            a=${range%%-*}
+            b=${range##*-}
+            shifted+="${shifted:+,}$((a + 1))-$((b + 1))"
+        done
+        procs_range=${shifted}
         for exe_regex in "${!supported_exes[@]}"; do
             if echo ${line} | grep ${exe_regex} &> /dev/null; then
                 curr_component=${supported_exes[${exe_regex}]}
