@@ -62,7 +62,8 @@ function run_ecearth4()
 
     local test_dir=${run_root}/${test_name}
     local run_id="%CURRENT_NAME%"
-    local run_dir=${test_dir}/run_${run_id}
+    local split="%SPLIT%"
+    local run_dir=${test_dir}/run_${run_id}/${split}
 
     mkdir -p ${run_dir}
     rm -rf ${run_dir:?}/*
@@ -82,7 +83,7 @@ function run_ecearth4()
         fi
     fi
 
-    local config_file=experiment_config-${test}-${run_id}.yml
+    local config_file=experiment_config-${test}-${run_id}-${split}.yml
     cp %HPCLOGDIR%/experiment_config.yml_${jobname} ${config_file}
 
     if [ ${current_member} = "tracing" ]; then
@@ -135,39 +136,37 @@ function run_ecearth4()
         ;;
     esac
 
-
     set +u
     local se_env_path
     se_env_path=$(se_conda_env "${arch_name}" "%MODEL.ARCH_NAMES%" "%MODEL.SE_CONDA_ENVS%") || exit 1
     se_env_${platform,,} "${se_env_path}"
     # The release's own component list wins when se deep-merges lists by appending, so it
     # is dropped for the experiment config to decide which components run.
-    local base_config=experiment-config-base-${run_id}.yml
+    local base_config=experiment-config-base-${run_id}-${split}.yml
     grep -v '^ *components:' experiment-config-example.yml > ${base_config}
 
     # How a component grid is expressed depends on the release: up to 4.1.x
     # model_config.<component>.grid is an entry of its all_grids dictionary, from
     # 4.1.3 on it is the resolution name. Only this file knows which form applies.
-    local component resolution
-    if grep -q 'all_grids' ${compilation}/${arch_name}/scripts/runtime/scriptlib/config-oifs.yml 2>/dev/null; then
-        for component in oifs nemo; do
-            case ${component} in
-                oifs) resolution="%CURRENT_OIFS_RESOLUTION%" ;;
-                nemo) resolution="%CURRENT_NEMO_RESOLUTION%" ;;
-            esac
-            printf -- '- base.context:\n    model_config:\n      %s:\n        grid: !noparse "{{ model_config.%s.all_grids.%s }}"\n' \
-                ${component} ${component} ${resolution} >> ${base_config}
-        done
-    else
-        for component in oifs nemo; do
-            case ${component} in
-                oifs) resolution="%CURRENT_OIFS_RESOLUTION%" ;;
-                nemo) resolution="%CURRENT_NEMO_RESOLUTION%" ;;
-            esac
-            printf -- '- base.context:\n    model_config:\n      %s:\n        grid: "%s"\n' \
-                ${component} ${resolution} >> ${base_config}
-        done
-    fi
+    # Avoid printf: Autosubmit treats %...% as a placeholder while rendering this template.
+    local component resolution grid
+    for component in oifs nemo; do
+        case ${component} in
+            oifs) resolution="%CURRENT_OIFS_RESOLUTION%" ;;
+            nemo) resolution="%CURRENT_NEMO_RESOLUTION%" ;;
+        esac
+        if grep -q 'all_grids' ${compilation}/${arch_name}/scripts/runtime/scriptlib/config-oifs.yml 2>/dev/null; then
+            grid="!noparse \"{{ model_config.${component}.all_grids.${resolution} }}\""
+        else
+            grid="\"${resolution}\""
+        fi
+        {
+            echo "- base.context:"
+            echo "    model_config:"
+            echo "      ${component}:"
+            echo "        grid: ${grid}"
+        } >> ${base_config}
+    done
 
     se --nocolor --loglevel debug ${base_config} ${config_file} ../platforms/${arch_name}.yml scriptlib/main.yml
 }
