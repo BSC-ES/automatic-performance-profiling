@@ -52,7 +52,7 @@ TRACING:
   XIOS_PROCS: [1,       1      , 1      ]
   AMIP_PROCS: [1,       1      , 1      ]
   RNFM_PROCS: [1,       1      , 1      ]
-  THREADS:    [2,       2      , 2      ]
+  THREADS:    [4,       4      , 4      ]
   USE_OMP_THREADS: false
   MODEL_RESOLUTION: orca1
   TEST_CONFIG: BENCH
@@ -64,7 +64,7 @@ STRONGSCALING:
   TEST_NAMES: [BENCH,   BENCH  , BENCH  , BENCH  , BENCH  ]
   NAMES:      [bench_1, bench_2, bench_3, bench_4, bench_5]
   PROCESSORS: [112,     224    , 336    , 448    , 560    ]
-  OIFS_PROCS: [110,     222    , 334    , 446    , 558    ]
+  OIFS_PROCS: [55,      111    , 167    , 223    , 279    ]
   NEMO_PROCS: [55,      111    , 167    , 223    , 279    ]
   XIOS_PROCS: [1,       1      , 1      , 1      , 1      ]
   AMIP_PROCS: [1,       1      , 1      , 1      , 1      ]
