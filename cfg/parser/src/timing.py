@@ -402,7 +402,11 @@ class TimingInformation:
         for component_name, component_function_info in function_info.items():
             output_name = component_name + "-" + x_axis + "-" + y_axis + ".png"
 
-            fig, ax = plt.subplots()
+            # The report fits every figure to the text width, so the narrower the file the
+            # larger its text ends up on the page. The legend goes under the axes for the
+            # same reason: beside them it widened the file and shrank the axes and every
+            # label with it, which is what made the figure hard to read.
+            fig, ax = plt.subplots(figsize=(5.5, 6))
             case_str = ""
             for i, case in enumerate(self.components_cases[component_name]):
                 if i != 0:
@@ -410,7 +414,8 @@ class TimingInformation:
                 case_str += case
             ax.set_title(
                 f"{scatter_axis_label(x_axis)} against {scatter_axis_label(y_axis)}"
-                f" in {component_name} (one point per function and case)\n{case_str}")
+                f" in {component_name} (one point per function and case)\n{case_str}",
+                wrap=True)
             ax.set_xlabel(scatter_axis_label(x_axis))
             ax.set_ylabel(scatter_axis_label(y_axis))
             for i, f_name in enumerate(component_function_info):
@@ -435,7 +440,7 @@ class TimingInformation:
                 ax.text(
                     0.5, 0.5, f"{x_axis} vs {y_axis} not available", ha="center", va="center")
 
-            ax.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
+            ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2)
             fig.savefig(output_name, bbox_inches='tight', dpi=400)
 
     def dimemas_summary(self):
