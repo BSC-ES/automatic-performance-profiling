@@ -25,6 +25,20 @@ function post_nemo()
 {
     cd ${run_dir} || exit
 
+    if [ "${current_member}" = "tracing" ]; then
+        local trace_base="%MODEL.NAME%"
+        local component="${report_components[0],,}"
+        local split_dir extension
+        for split in $(seq 1 ${splits}); do
+            split_dir="${run_dir}/${split}"
+            [ -d "${split_dir}" ] || continue
+            for extension in prv pcf row; do
+                [ -f "${split_dir}/${trace_base}.${extension}" ] || continue
+                mv "${split_dir}/${trace_base}.${extension}" "${run_dir}/${component}.${extension}"
+            done
+        done
+    fi
+
     nemo_tasks=${test_procs[$i]}
     model_tasks=${nemo_tasks}
     nemo_threads=${test_threads[$i]:-1}
