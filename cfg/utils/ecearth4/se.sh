@@ -39,6 +39,7 @@ function se_env_mn5()
     module load miniconda/24.1.2
     source /apps/GPP/MINICONDA/24.1.2/etc/profile.d/conda.sh
     conda activate "${1}"
+    export PATH="${CONDA_PREFIX}/bin:${PATH}"
 }
 
 #####################################################################################################################
