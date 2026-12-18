@@ -43,7 +43,7 @@ In the hub you can load the following module:
 
 .. code-block:: bash
 
-  module load autosubmit/4.1.15-conda
+  module load autosubmit
 
 Other machines
 ^^^^^^^^^^^^^^

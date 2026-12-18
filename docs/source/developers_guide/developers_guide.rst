@@ -743,8 +743,7 @@ To be able to run the models in the new platform, you need to add:
   * ``NoLatency.cfg``
   * ``Original.cfg``
 
-* 
-  **ECE4 only** ``cfg/utils/ecearth4/se.sh``\ : Add the bash function ``se_env_platform`` to activate the environment to be able to run Script Engine.
+* **ECE4 only** ``cfg/utils/ecearth4/se.sh``\ : Add the bash function ``se_env_<PLATFORM>`` that activates the environment passed as its only argument, so Script Engine runs with the conda environment that ``MODEL.SE_CONDA_ENVS`` declares for the arch (its MPI has to match the arch MPI). ``se_env_mn5`` and ``se_env_hpc2020`` are the two current implementations.
 
 How to add a model
 ------------------
