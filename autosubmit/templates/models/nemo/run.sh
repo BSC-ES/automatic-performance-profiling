@@ -86,7 +86,7 @@ function run_nemo()
                     cp ${cfg}/trace/model/${model}/extrae_functions.txt ${run_dir}/extrae_functions.txt
                 fi
             fi
-            generate_function_list.sh ./nemo extrae_functions.txt
+            ${cfg}/trace/generate_function_list.sh ./nemo extrae_functions.txt
 
             time srun -n ${nemo_nproc} ./trace.sh ./nemo || true
             ! [ -f nemo.pcf ] && exit
