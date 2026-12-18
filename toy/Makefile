@@ -10,7 +10,7 @@ endif
 
 ifeq ($(EXTRAE),1)
 # Extrae resolves the function addresses through the symbol table
-CXXFLAGS += -g -finstrument-functions
+override CXXFLAGS += -g -finstrument-functions
 endif
 
 TARGET = toy
