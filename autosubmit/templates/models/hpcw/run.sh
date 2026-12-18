@@ -152,12 +152,6 @@ function run_hpcw_nemo()
     mkdir -p ${run_dir}
     cd ${run_dir} || exit
 
-    local log_dir="${test_dir}/hpcw_logs"
-    local log_file="${log_dir}/nemo-${run_id}.log"
-    mkdir -p "${log_dir}"
-    rm -f "${log_file}"
-    exec > >(tee -a "${log_file}") 2>&1
-
     export SETTE_DIR="${src_dir}/build/nemo/nemo_orca25/sette"
     export EXE_DIR="$PWD"
 
